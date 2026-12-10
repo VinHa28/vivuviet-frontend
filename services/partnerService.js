@@ -1,4 +1,4 @@
-import axiosClient from "@/lib/axios";
+import axiosClient, { multipartConfig } from "@/lib/axios";
 
 export const getMyPartnerRequest = async () => {
   const res = await axiosClient.get("/partners/my-request");
@@ -15,59 +15,31 @@ export const getAllPartnerPremium = async () => {
   return res.data || res;
 };
 
-export const createPartnerServiceApi = async (serviceData) => {
-  try {
-    const response = await axiosClient.post("/services", serviceData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    });
-    return response;
-  } catch (error) {
-    throw error;
-  }
-};
+// axiosClient trả body { success, message, data } và reject với { message }
 
-export const deleteService = async (id) => {
-  try {
-    const response = await axiosClient.delete(`/services/${id}`);
-    return response.data;
-  } catch (error) {
-    throw error.response ? error.response.data : error.message;
-  }
-};
+export const createPartnerServiceApi = (serviceData) =>
+  axiosClient.post("/services", serviceData, multipartConfig);
 
-export const updateService = async (id, data) => {
-  const url = `/services/${id}`;
-  try {
-    const response = await axiosClient.put(url, data, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    });
-    return response.data;
-  } catch (error) {
-    throw error.response ? error.response.data : error.message;
-  }
-};
+export const deleteService = (id) => axiosClient.delete(`/services/${id}`);
+
+export const updateService = (id, data) =>
+  axiosClient.put(`/services/${id}`, data, multipartConfig);
 
 export const getMyServicesApi = async () => {
-  try {
-    const res = await axiosClient.get("/services/my-services");
-    return res.data;
-  } catch (error) {
-    throw error.response?.data || error;
-  }
+  const res = await axiosClient.get("/services/my-services");
+  return res.data;
 };
 
-export const createPartnerPost = async (formData) => {
-  return axiosClient.post("/posts", formData, {
-    headers: {
-      "Content-Type": "multipart/form-data",
-    },
-  });
-};
+export const createPartnerPost = (formData) =>
+  axiosClient.post("/posts", formData, multipartConfig);
 
-export const getPartnerPosts = async () => {
-  return axiosClient.get("/posts/partner-posts");
-};
+export const updatePartnerPost = (id, formData) =>
+  axiosClient.put(`/posts/${id}`, formData, multipartConfig);
+
+export const deletePartnerPost = (id) => axiosClient.delete(`/posts/${id}`);
+
+export const getPartnerPosts = () => axiosClient.get("/posts/partner-posts");
+
+/** formData: businessName, phone, website, fanpage, logo (file, tùy chọn) */
+export const updateMyProfile = (formData) =>
+  axiosClient.put("/users/profile", formData, multipartConfig);

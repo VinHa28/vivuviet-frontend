@@ -107,9 +107,7 @@ export default function ServicesTab({}) {
         message.success("Yêu cầu tạo dịch vụ đã được gửi.");
       } else {
         const res = await updateService(editingService._id, formData);
-        if (res.success) {
-          message.success("Cập nhật dịch vụ thành công.");
-        }
+        message.success(res.message || "Cập nhật dịch vụ thành công.");
       }
 
       setModalOpen(false);
@@ -138,7 +136,7 @@ export default function ServicesTab({}) {
     {
       title: "Giá từ",
       dataIndex: "priceFrom",
-      render: (price) => `${price?.toLocaleString()} VND`,
+      render: (price) => (price != null ? `${price.toLocaleString("vi-VN")} VND` : "—"),
     },
     {
       title: "Địa điểm",
@@ -172,13 +170,23 @@ export default function ServicesTab({}) {
       title: "Trạng thái",
       dataIndex: "status",
       key: "status",
-      render: (status) => {
-        let color = "blue";
-        let text = status?.toUpperCase();
-        if (status === "approved") color = "green";
-        if (status === "pending") color = "gold";
-        if (status === "rejected") color = "red";
-        return <Tag color={color}>{text}</Tag>;
+      render: (status, record) => {
+        const config = {
+          approved: { color: "green", text: "Đã duyệt" },
+          pending: { color: "gold", text: "Chờ duyệt" },
+          rejected: { color: "red", text: "Từ chối" },
+        };
+        const item = config[status] || { color: "blue", text: status };
+        return (
+          <div>
+            <Tag color={item.color}>{item.text}</Tag>
+            {status === "rejected" && record.rejectionReason && (
+              <div className="text-xs text-red-600 mt-1 max-w-[220px]">
+                Lý do: {record.rejectionReason}
+              </div>
+            )}
+          </div>
+        );
       },
     },
     {

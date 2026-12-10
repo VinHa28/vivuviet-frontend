@@ -7,7 +7,12 @@ import { Search, Edit, Trash2 } from "lucide-react";
 
 import TextEditorModal from "@/components/ui/TextEditorModal";
 import ImageModal from "@/components/ui/ImageModal";
-import { getPartnerPosts } from "@/services/partnerService";
+import {
+  createPartnerPost,
+  deletePartnerPost,
+  getPartnerPosts,
+  updatePartnerPost,
+} from "@/services/partnerService";
 
 const { Option } = Select;
 
@@ -43,11 +48,11 @@ export default function PostsTab() {
   const handleDeletePost = async (id) => {
     try {
       setLoading(true);
-      // await deletePartnerPost(id);
+      await deletePartnerPost(id);
       message.success("Xóa bài viết thành công");
       fetchPosts();
     } catch (error) {
-      message.error("Xóa thất bại");
+      message.error(error.message || "Xóa thất bại");
     } finally {
       setLoading(false);
     }
@@ -114,9 +119,16 @@ export default function PostsTab() {
           rejected: { color: "error", text: "Từ chối" },
         };
         return (
-          <Tag color={config[record.status]?.color}>
-            {config[record.status]?.text ?? record.status}
-          </Tag>
+          <div>
+            <Tag color={config[record.status]?.color}>
+              {config[record.status]?.text ?? record.status}
+            </Tag>
+            {record.status === "rejected" && record.rejectionReason && (
+              <div className="text-xs text-red-600 mt-1 max-w-[220px]">
+                Lý do: {record.rejectionReason}
+              </div>
+            )}
+          </div>
         );
       },
     },
@@ -160,7 +172,7 @@ export default function PostsTab() {
               setEditorOpen(true);
             }}
           >
-            Chi tiết
+            Sửa
           </Button>
           <Button
             size="small"
@@ -233,6 +245,15 @@ export default function PostsTab() {
       <TextEditorModal
         isOpenModal={editorOpen}
         initialData={currentPost}
+        onSubmit={async (formData, { isEdit }) => {
+          if (isEdit) {
+            await updatePartnerPost(currentPost._id, formData);
+            message.success("Đã cập nhật, bài viết sẽ hiển thị lại sau khi được duyệt");
+          } else {
+            await createPartnerPost(formData);
+            message.success("Gửi bài viết thành công, vui lòng chờ phê duyệt!");
+          }
+        }}
         onCloseModal={() => {
           setEditorOpen(false);
           setCurrentPost(null);

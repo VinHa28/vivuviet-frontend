@@ -15,12 +15,23 @@ import {
 import { Plus, Trash2, Eye, Edit, UploadCloud } from "lucide-react";
 import "./editor.css";
 import { getActiveDestinations } from "@/services/destinationService";
-import { createPartnerPost } from "@/services/partnerService";
 
+/**
+ * Trình soạn bài viết dùng chung cho đối tác (dashboard) và admin.
+ *
+ * @param {object}   props.initialData  bài đang sửa (null = tạo mới)
+ * @param {Function} props.onSubmit     async (formData, { isEdit }) => void.
+ *                                      Ném lỗi để giữ modal mở.
+ * @param {Function} props.onCloseModal đóng modal (gọi cả khi submit thành công)
+ * @param {Function} props.loadDestinations async () => [{ _id, name }]
+ */
 export default function TextEditorModal({
   isOpenModal,
   onCloseModal,
   initialData,
+  onSubmit,
+  loadDestinations = getActiveDestinations,
+  submitText,
 }) {
   const [form] = Form.useForm();
   const [content, setContent] = useState("");
@@ -49,8 +60,12 @@ export default function TextEditorModal({
     if (!isOpenModal) return;
 
     const fetchDestinations = async () => {
-      const data = await getActiveDestinations();
-      setDestinations(data);
+      try {
+        const data = await loadDestinations();
+        setDestinations(Array.isArray(data) ? data : []);
+      } catch (error) {
+        message.error(error.message || "Không tải được danh sách địa điểm");
+      }
     };
     fetchDestinations();
 
@@ -148,27 +163,31 @@ export default function TextEditorModal({
         formData.append("bannerImage", banner.imageFile);
       }
 
-      // Xử lý Gallery cho trường hợp Partner tạo mới
-      imageList.forEach((item) => {
-        if (!item.isExisting) {
-          formData.append("galleryImages", item.imageFile);
-          formData.append("galleryAlts", item.alt);
-        }
-      });
+      const isEdit = Boolean(initialData?._id);
 
-      if (initialData?._id) {
-        // logic update nếu cần
-        console.log("Update logic here");
-      } else {
-        // GỌI API TẠO BÀI VIẾT PARTNER
-        await createPartnerPost(formData);
-        message.success("Gửi bài viết thành công, vui lòng chờ phê duyệt!");
+      // Sửa bài: gửi danh sách ảnh cũ còn giữ lại, backend xóa những ảnh bị bỏ
+      if (isEdit) {
+        const existingGallery = imageList
+          .filter((img) => img.isExisting)
+          .map((img) => ({ image: img.preview, alt: img.alt }));
+        formData.append("existingGallery", JSON.stringify(existingGallery));
       }
 
-      if (onRefresh) onRefresh(); // Gọi hàm tải lại danh sách ở trang cha
+      // Ảnh mới: file + alt theo cùng thứ tự
+      imageList
+        .filter((img) => !img.isExisting)
+        .forEach((item) => {
+          formData.append("galleryImages", item.imageFile);
+          formData.append("galleryAlts", item.alt || "");
+        });
+
+      await onSubmit(formData, { isEdit });
       onCloseModal();
     } catch (error) {
-      message.error(error.message || "Có lỗi xảy ra khi đăng bài!");
+      // Lỗi validate của antd Form có errorFields, đã hiển thị dưới ô nhập
+      if (!error?.errorFields) {
+        message.error(error.message || "Có lỗi xảy ra khi lưu bài viết!");
+      }
     } finally {
       setLoading(false);
     }
@@ -176,7 +195,7 @@ export default function TextEditorModal({
 
   return (
     <Modal
-      title={initialData ? "Chi tiết bài viết" : "Tạo bài viết mới"}
+      title={initialData ? "Sửa bài viết" : "Tạo bài viết mới"}
       open={isOpenModal}
       onCancel={onCloseModal}
       width={1400}
@@ -192,7 +211,7 @@ export default function TextEditorModal({
           loading={loading}
           onClick={handleSubmit}
         >
-          {initialData ? "Cập nhật" : "Đăng bài"}
+          {submitText || (initialData ? "Cập nhật" : "Đăng bài")}
         </Button>,
       ]}
     >
@@ -278,11 +297,14 @@ export default function TextEditorModal({
                   >
                     <Image
                       src={img.preview}
+                      alt={img.alt || "Ảnh thư viện"}
                       width={80}
                       height={80}
                       className="object-cover rounded"
                     />
                     <button
+                      type="button"
+                      aria-label="Xóa ảnh"
                       onClick={() =>
                         setImageList(imageList.filter((i) => i.id !== img.id))
                       }
