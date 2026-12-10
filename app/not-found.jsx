@@ -1,4 +1,5 @@
 import NotFoundActions from "@/components/ui/NotFoundActions";
+import SiteChrome from "@/components/layout/SiteChrome";
 
 export const metadata = {
   title: "Không tìm thấy trang",
@@ -6,7 +7,9 @@ export const metadata = {
 };
 
 export default function NotFound() {
+  // Root not-found nằm ngoài (site) nên tự bọc Header/Footer
   return (
+    <SiteChrome>
     <section className="flex min-h-[70vh] flex-col items-center justify-center px-4 text-center font-primary">
       <p className="font-script-1 text-[62px] leading-none text-secondary">
         Lạc đường rồi
@@ -32,5 +35,6 @@ export default function NotFound() {
 
       <NotFoundActions />
     </section>
+    </SiteChrome>
   );
 }

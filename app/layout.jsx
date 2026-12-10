@@ -1,10 +1,6 @@
 import { Alex_Brush, Island_Moments, Montserrat } from "next/font/google";
 import "./globals.css";
-import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
-import LoginModal from "@/components/auth/LoginModal";
 import { AuthProvider } from "@/contexts/AuthContext";
-import FloatingChat from "@/components/ui/FloatingChat";
 import { Toaster } from "react-hot-toast";
 import { GoogleAnalytics } from "@next/third-parties/google";
 
@@ -71,15 +67,9 @@ export default function RootLayout({ children }) {
           font-sans antialiased
         `}
       >
+        {/* Header/Footer nằm trong app/(site)/layout.jsx; /admin có layout riêng */}
         <AuthProvider>
-          <Header />
-          {/* Tối ưu SEO: dùng thẻ <main> cho nội dung chính */}
-          <main className="min-h-screen pt-22.5 max-w-292.5 mx-auto">
-            {children}
-          </main>
-          <FloatingChat />
-          <Footer />
-          <LoginModal />
+          {children}
           <Toaster position="top-right" reverseOrder={false} />
         </AuthProvider>
 

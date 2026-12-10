@@ -5,7 +5,6 @@ import HeroBanner from "@/components/destination/HeroBanner";
 import Gallery from "@/components/destination/Gallery";
 import RelatedArticles from "@/components/destination/RelatedArticles";
 import TabNavigation from "@/components/destination/TabNavigation";
-import MainLayout from "@/components/layout/MainLayout";
 import Post from "@/components/destination/Post";
 import Button from "@/components/ui/Button";
 
@@ -59,11 +58,11 @@ export default function DestinationClient({ destination }) {
         onTabChange={handleTabChange}
       />
 
-      <MainLayout>
+      <div>
         <Post postContent={currentPost.content} />
         <Gallery images={currentPost.gallery} />
         <RelatedArticles articles={currentPost.relatedArticles} />
-      </MainLayout>
+      </div>
     </>
   );
 }
