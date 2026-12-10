@@ -55,16 +55,18 @@ export default function LoginModal() {
 
       try {
         const user = await login(formData);
-        // Thành công
-        if (user) window.location.href = "/dashboard";
+        // Thành công: chỉ đóng modal khi đăng nhập được, lỗi thì giữ modal để hiện thông báo
+        setShowLoginModal(false);
+        if (user) {
+          window.location.href = user.role === "admin" ? "/admin" : "/dashboard";
+        }
       } catch (error) {
-        const errorMessage =
-          error.response?.data?.message ||
-          "Tài khoản hoặc mật khẩu không chính xác";
-        setServerError(errorMessage);
+        // axiosClient reject với body của backend: { message }
+        setServerError(
+          error.message || "Tài khoản hoặc mật khẩu không chính xác",
+        );
       } finally {
         setIsLoading(false);
-        setShowLoginModal(false);
       }
     }
   };

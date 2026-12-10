@@ -7,14 +7,8 @@ import axiosClient from "@/lib/axios";
 export const login = async (data) => {
   const res = await axiosClient.post("/auth/login", data);
 
-  const responseData = res.data || res;
-  const { token, user } = responseData;
-
-  if (typeof window !== "undefined") {
-    localStorage.setItem("accessToken", token);
-    localStorage.setItem("user", JSON.stringify(user));
-  }
-
+  const { token, user } = res.data || res;
+  saveSession(token, user);
   return user;
 };
 
@@ -27,18 +21,30 @@ export const registerPartner = async (data) => {
   return res;
 };
 
-export const logout = () => {
+export const saveSession = (token, user) => {
+  if (typeof window !== "undefined") {
+    localStorage.setItem("accessToken", token);
+    localStorage.setItem("user", JSON.stringify(user));
+  }
+};
+
+export const logout = (redirectTo = "/") => {
   if (typeof window !== "undefined") {
     localStorage.removeItem("accessToken");
     localStorage.removeItem("user");
-    window.location.href = "/";
+    window.location.href = redirectTo;
   }
 };
 
 export const getCurrentUser = () => {
   if (typeof window === "undefined") return null;
-  const user = localStorage.getItem("user");
-  return user ? JSON.parse(user) : null;
+  try {
+    const user = localStorage.getItem("user");
+    return user ? JSON.parse(user) : null;
+  } catch {
+    localStorage.removeItem("user");
+    return null;
+  }
 };
 
 export const updateUserInStorage = (userData) => {
