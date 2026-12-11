@@ -70,12 +70,13 @@ export default function PartnerRegistrationModal({
       });
       setShowResult(true);
     } catch (err) {
-      console.err(err);
+      // console.err không tồn tại -> trước đây ném TypeError và không hiện lỗi
+      console.error(err);
       setResultStatus({
         status: "error",
         title: "Đăng ký thất bại",
         message:
-          err.message ||
+          (err.errors?.length ? err.errors.join(". ") : err.message) ||
           "Đã có lỗi xảy ra trong quá trình đăng ký. Vui lòng thử lại sau.",
       });
       setShowResult(true);

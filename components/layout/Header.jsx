@@ -168,26 +168,38 @@ export default function Header() {
                             ? "Quản trị"
                             : "Đối tác"}
                         </span>
-                        {currentUser.isPartnerActive ? (
-                          <span className="text-xs px-2 py-0.5 rounded-full bg-green-100 text-green-700 font-medium">
-                            Đã duyệt
-                          </span>
-                        ) : (
-                          <span className="text-xs px-2 py-0.5 rounded-full bg-yellow-100 text-yellow-700 font-medium">
-                            Chờ duyệt
-                          </span>
-                        )}
+                        {currentUser.role !== "admin" &&
+                          (currentUser.isPartnerActive ? (
+                            <span className="text-xs px-2 py-0.5 rounded-full bg-green-100 text-green-700 font-medium">
+                              Đã duyệt
+                            </span>
+                          ) : currentUser.status === "rejected" ||
+                            currentUser.status === "inactive" ? (
+                            <span className="text-xs px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-medium">
+                              {currentUser.status === "rejected"
+                                ? "Bị từ chối"
+                                : "Tạm dừng"}
+                            </span>
+                          ) : (
+                            <span className="text-xs px-2 py-0.5 rounded-full bg-yellow-100 text-yellow-700 font-medium">
+                              Chờ duyệt
+                            </span>
+                          ))}
                       </div>
                     </div>
 
                     <Link
-                      href="/dashboard"
+                      href={
+                        currentUser.role === "admin" ? "/admin" : "/dashboard"
+                      }
                       onClick={() => setShowUserMenu(false)}
                       className="flex items-center gap-3 px-4 py-2 hover:bg-gray-50 transition-colors"
                     >
                       <LayoutDashboard size={18} className="text-gray-600" />
                       <span className="text-sm text-text-primary">
-                        Dashboard
+                        {currentUser.role === "admin"
+                          ? "Trang quản trị"
+                          : "Dashboard"}
                       </span>
                     </Link>
 
