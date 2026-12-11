@@ -1,36 +1,30 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# VivuViet Frontend
 
-## Getting Started
+Next.js (App Router) cho trang công khai, dashboard đối tác và trang quản trị.
+Backend: repo `vivuviet-backend` (Express + MongoDB).
 
-First, run the development server:
+## Chạy local
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env.local   # NEXT_PUBLIC_API_URL trỏ tới backend
+npm install
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Cấu trúc route
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+| Đường dẫn | Nội dung | Layout |
+|---|---|---|
+| `/`, `/destinations`, `/offers`, `/about` | Trang công khai | `app/(site)` (Header/Footer) |
+| `/dashboard` | Dashboard đối tác | `app/(site)` |
+| `/admin/login` | Đăng nhập quản trị | `app/admin` |
+| `/admin/*` | Trang quản trị (đối tác, dịch vụ, bài viết, địa điểm, sự kiện, thống kê) | `app/admin/(panel)` |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Trang quản trị trước đây là repo riêng `vivuviet-admin` (Vite), nay đã gộp vào đây.
+Quyền admin được backend kiểm tra trên mọi API `/api/admin/*`; kiểm tra ở client chỉ để điều hướng.
 
-## Learn More
+## Ghi chú
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `lib/axios.js`: trả thẳng body `{ success, message, data }`, reject với `{ message }`.
+  Gửi `FormData` phải dùng `multipartConfig` (header mặc định là JSON).
+- `components/ui/TextEditorModal.jsx`: trình soạn bài dùng chung cho đối tác và admin (`onSubmit` do trang truyền vào).
