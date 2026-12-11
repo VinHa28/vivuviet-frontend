@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   Modal,
   Form,
@@ -22,7 +22,7 @@ import {
   UploadOutlined,
   InfoCircleOutlined,
 } from "@ant-design/icons";
-import { getActiveDestinations } from "@/services/destinationService";
+import LocationFields from "@/components/ui/LocationFields";
 
 const { Option } = Select;
 const { TextArea } = Input;
@@ -36,26 +36,11 @@ export default function ServiceModal({
   confirmLoading,
   service,
 }) {
-  const [destinations, setDestinations] = useState([]);
-  const [loadingDest, setLoadingDest] = useState(false);
   const [fileList, setFileList] = useState([]);
 
-  useEffect(() => {
-    if (open) {
-      const fetchDestinations = async () => {
-        setLoadingDest(true);
-        try {
-          const res = await getActiveDestinations();
-          setDestinations(res.data || res);
-        } catch (error) {
-          message.error("Không thể tải danh sách điểm đến");
-        } finally {
-          setLoadingDest(false);
-        }
-      };
-      fetchDestinations();
-
-      // const imageVal = form.getFieldValue("image");
+  // Gọi khi modal vừa mở (event của antd, không phải effect)
+  const handleAfterOpenChange = (visible) => {
+    if (visible) {
       if (mode === "edit" && service?.image) {
         const file = [
           {
@@ -72,7 +57,7 @@ export default function ServiceModal({
         setFileList([]);
       }
     }
-  }, [open, mode, form]);
+  };
 
   const handleChange = ({ fileList: newFileList }) => {
     setFileList(newFileList);
@@ -108,6 +93,7 @@ export default function ServiceModal({
       title={mode === "create" ? "Đăng ký dịch vụ mới" : "Chi tiết dịch vụ"}
       open={open}
       onCancel={onCancel}
+      afterOpenChange={handleAfterOpenChange}
       onOk={() => form.submit()}
       width={800}
       okText={mode === "create" ? "Gửi" : "Lưu thay đổi"}
@@ -137,6 +123,8 @@ export default function ServiceModal({
           </div>
         )}
 
+        <LocationFields />
+
         <Row gutter={20}>
           <Col span={12}>
             <Form.Item
@@ -145,27 +133,6 @@ export default function ServiceModal({
               rules={[{ required: true, message: "Vui lòng nhập tên!" }]}
             >
               <Input placeholder="Tour tham quan..." />
-            </Form.Item>
-          </Col>
-
-          <Col span={12}>
-            <Form.Item
-              label="Điểm đến"
-              name="destination"
-              rules={[{ required: true, message: "Vui lòng chọn điểm đến!" }]}
-            >
-              <Select
-                placeholder="Chọn tỉnh/thành phố"
-                loading={loadingDest}
-                showSearch
-                optionFilterProp="children"
-              >
-                {destinations.map((dest) => (
-                  <Option key={dest._id} value={dest._id}>
-                    {dest.name}
-                  </Option>
-                ))}
-              </Select>
             </Form.Item>
           </Col>
 

@@ -24,7 +24,7 @@ export const useOffers = (filters = {}) => {
                     queryParams.append("priceTo", filters.maxPrice);
                 }
                 if (filters.province && filters.province !== "All") {
-                    queryParams.append("destination", filters.province);
+                    queryParams.append("province", filters.province);
                 }
                 if (filters.sortBy) {
                     queryParams.append("sortBy", filters.sortBy);

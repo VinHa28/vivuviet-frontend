@@ -56,7 +56,11 @@ export default function ServicesTab({}) {
     setModalMode("edit");
     const { image, ...rest } = record;
 
-    form.setFieldsValue({ ...rest, destination: record.destination?._id });
+    form.setFieldsValue({
+      ...rest,
+      province: record.province?._id,
+      destination: record.destination?._id,
+    });
     setEditingService(record);
     setModalOpen(true);
   };
@@ -89,7 +93,9 @@ export default function ServicesTab({}) {
       formData.append("address", values.address || "");
       formData.append("contactPhone", values.contactPhone || "");
       formData.append("description", values.description || "");
-      formData.append("destination", values.destination);
+      formData.append("province", values.province);
+      // Chuỗi rỗng = bỏ điểm đến
+      formData.append("destination", values.destination || "");
 
       // Xử lý highlights
       if (values.highlights && Array.isArray(values.highlights)) {
@@ -140,9 +146,16 @@ export default function ServicesTab({}) {
     },
     {
       title: "Địa điểm",
-      dataIndex: "destination",
-      key: "destination",
-      render: (destination) => destination?.name || "N/A",
+      key: "location",
+      render: (_, record) =>
+        record.province ? (
+          <>
+            {record.province.name}
+            {record.destination && <div className="text-xs text-gray-500">{record.destination.name}</div>}
+          </>
+        ) : (
+          "N/A"
+        ),
     },
     {
       title: "Giá (VND)",

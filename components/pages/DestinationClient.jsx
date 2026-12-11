@@ -1,68 +1,70 @@
 "use client";
 
-import { useState } from "react";
-import HeroBanner from "@/components/destination/HeroBanner";
+import Link from "next/link";
+import { ChevronRight } from "lucide-react";
+import PostTabs from "@/components/destination/PostTabs";
 import Gallery from "@/components/destination/Gallery";
-import RelatedArticles from "@/components/destination/RelatedArticles";
-import TabNavigation from "@/components/destination/TabNavigation";
-import Post from "@/components/destination/Post";
-import Button from "@/components/ui/Button";
+import OfferCard from "@/components/offers/OfferCard";
 
 export default function DestinationClient({ destination }) {
-  const [currentPost, setCurrentPost] = useState(destination.posts?.[0] || null);
-
-  const handleTabChange = (id) => {
-    setCurrentPost(destination.posts.find((p) => p.id === id));
-  };
-
-  if (destination.isActive === false) {
-    return (
-      <div className="flex flex-col items-center justify-center h-[80vh] text-center px-4">
-        <h2 className="text-5xl font-bold text-primary mb-4 animate-pulse font-script-1">
-          Coming Soon
-        </h2>
-        <p className="text-gray-600 text-lg max-w-md">
-          Điểm đến{" "}
-          <i className="font-medium text-primary">{destination.title || "**này**"}</i>{" "}
-          đang được chúng tôi cập nhật nội dung. Vui lòng quay lại sau nhé!
-        </p>
-        <Button
-          onClick={() => window.history.back()}
-          className="mt-8 flex items-center justify-center"
-        >
-          Quay lại
-        </Button>
-      </div>
-    );
-  }
-
-  if (!currentPost) {
-    return (
-      <div className="flex items-center justify-center h-screen text-gray-500 font-primary">
-        Điểm đến này chưa có bài viết.
-      </div>
-    );
-  }
+  const { province } = destination;
+  const hasPosts = destination.posts?.length > 0;
+  const gallery = (destination.gallery || []).map((image) => ({ image, alt: destination.name }));
 
   return (
     <>
-      <HeroBanner
-        image={currentPost.banner?.image}
-        alt={currentPost.banner?.alt}
-        title={currentPost.banner?.title}
-      />
-
-      <TabNavigation
+      <PostTabs
         posts={destination.posts}
-        currentPost={currentPost}
-        onTabChange={handleTabChange}
+        fallbackBanner={{ image: destination.banner, title: destination.name, alt: destination.name }}
       />
 
-      <div>
-        <Post postContent={currentPost.content} />
-        <Gallery images={currentPost.gallery} />
-        <RelatedArticles articles={currentPost.relatedArticles} />
-      </div>
+      <nav aria-label="Breadcrumb" className="max-w-[1170px] mx-auto px-4 pt-6 text-sm text-gray-500">
+        <ol className="flex flex-wrap items-center gap-1">
+          <li>
+            <Link href="/" className="hover:text-primary">Trang chủ</Link>
+          </li>
+          {province && (
+            <>
+              <ChevronRight className="w-4 h-4" aria-hidden="true" />
+              <li>
+                <Link href={`/destinations/${province.code}`} className="hover:text-primary">
+                  {province.name}
+                </Link>
+              </li>
+            </>
+          )}
+          <ChevronRight className="w-4 h-4" aria-hidden="true" />
+          <li className="text-text-primary font-medium" aria-current="page">{destination.name}</li>
+        </ol>
+      </nav>
+
+      {destination.shortDescription && (
+        <p className="max-w-3xl mx-auto px-4 pt-6 text-center text-lg text-gray-600">
+          {destination.shortDescription}
+        </p>
+      )}
+
+      {/* Gallery riêng của điểm đến (gallery của bài viết đã nằm trong PostTabs) */}
+      {!hasPosts && <Gallery images={gallery} />}
+
+      {destination.services?.length > 0 && (
+        <section className="max-w-[1170px] mx-auto px-4 py-12">
+          <h2 className="text-3xl md:text-4xl font-bold text-secondary mb-8 uppercase text-center tracking-widest font-primary">
+            Dịch vụ tại {destination.name}
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 justify-items-center">
+            {destination.services.map((service) => (
+              <OfferCard key={service._id} offer={service} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {!hasPosts && !destination.services?.length && !gallery.length && (
+        <div className="flex items-center justify-center py-24 text-gray-500 font-primary">
+          Nội dung về {destination.name} đang được cập nhật.
+        </div>
+      )}
     </>
   );
 }

@@ -14,7 +14,8 @@ import {
 } from "antd";
 import { Plus, Trash2, Eye, Edit, UploadCloud } from "lucide-react";
 import "./editor.css";
-import { getActiveDestinations } from "@/services/destinationService";
+import LocationFields from "@/components/ui/LocationFields";
+import { getProvinces, getPublishedDestinations } from "@/services/destinationService";
 
 /**
  * Trình soạn bài viết dùng chung cho đối tác (dashboard) và admin.
@@ -23,19 +24,22 @@ import { getActiveDestinations } from "@/services/destinationService";
  * @param {Function} props.onSubmit     async (formData, { isEdit }) => void.
  *                                      Ném lỗi để giữ modal mở.
  * @param {Function} props.onCloseModal đóng modal (gọi cả khi submit thành công)
- * @param {Function} props.loadDestinations async () => [{ _id, name }]
+ * @param {Function} props.loadProvinces    async () => [{ _id, name }] (mặc định: tỉnh đang bật)
+ * @param {Function} props.loadDestinations async () => [{ _id, name, province }] (mặc định: đã publish)
+ * @param {boolean}  props.showLocationStatus hiện "(đang ẩn)/(nháp)" trong lựa chọn (admin)
  */
 export default function TextEditorModal({
   isOpenModal,
   onCloseModal,
   initialData,
   onSubmit,
-  loadDestinations = getActiveDestinations,
+  loadProvinces = getProvinces,
+  loadDestinations = getPublishedDestinations,
+  showLocationStatus = false,
   submitText,
 }) {
   const [form] = Form.useForm();
   const [content, setContent] = useState("");
-  const [destinations, setDestinations] = useState([]);
   const [loading, setLoading] = useState(false);
   const [previewMode, setPreviewMode] = useState(false);
 
@@ -59,22 +63,12 @@ export default function TextEditorModal({
   useEffect(() => {
     if (!isOpenModal) return;
 
-    const fetchDestinations = async () => {
-      try {
-        const data = await loadDestinations();
-        setDestinations(Array.isArray(data) ? data : []);
-      } catch (error) {
-        message.error(error.message || "Không tải được danh sách địa điểm");
-      }
-    };
-    fetchDestinations();
-
     if (initialData) {
       setTimeout(() => {
         form.setFieldsValue({
           title: initialData.title,
-          destinationId:
-            initialData.destinationId?._id || initialData.destinationId,
+          province: initialData.province?._id || initialData.province,
+          destination: initialData.destination?._id || initialData.destination,
           bannerTitle: initialData.banner?.title,
           bannerAlt: initialData.banner?.alt,
         });
@@ -155,7 +149,8 @@ export default function TextEditorModal({
       const formData = new FormData();
       formData.append("title", values.title);
       formData.append("content", content);
-      formData.append("destinationId", values.destinationId);
+      formData.append("province", values.province);
+      formData.append("destination", values.destination || ""); // rỗng = không gắn điểm đến
       formData.append("bannerTitle", values.bannerTitle || "");
       formData.append("bannerAlt", values.bannerAlt || "");
 
@@ -261,23 +256,12 @@ export default function TextEditorModal({
               </Form.Item>
             </div>
 
-            <Form.Item
-              name="destinationId"
-              label="Điểm đến"
-              rules={[{ required: true, message: "Vui lòng chọn địa điểm!" }]}
-            >
-              <Select
-                showSearch
-                placeholder="Chọn tỉnh thành"
-                options={destinations.map((d) => ({
-                  value: d._id,
-                  label: d.name,
-                }))}
-                filterOption={(input, option) =>
-                  option.label.toLowerCase().includes(input.toLowerCase())
-                }
-              />
-            </Form.Item>
+            <LocationFields
+              loadProvinces={loadProvinces}
+              loadDestinations={loadDestinations}
+              showStatus={showLocationStatus}
+              stacked
+            />
 
             <div className="mt-6">
               <Button
