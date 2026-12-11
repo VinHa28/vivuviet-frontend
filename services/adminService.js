@@ -82,24 +82,38 @@ export const deletePost = (id) => axiosClient.delete(`/admin/posts/${id}`);
 export const updatePostStatus = (id, status, rejectionReason = "") =>
   axiosClient.patch(`/admin/posts/${id}/status`, { status, rejectionReason });
 
-// ===== Destinations =====
-export const getDestinations = async () => {
-  const res = await axiosClient.get("/admin/destinations");
-  return res.destinations || [];
+// ===== Provinces (34 tỉnh, chỉ sửa nội dung / bật tắt / banner) =====
+/** [{ _id, code, name, shortDescription, banner, isActive, destinationCount, publishedDestinationCount }] */
+export const getProvinces = async () => {
+  const res = await axiosClient.get("/admin/provinces");
+  return res.data || [];
 };
 
-export const updateDestination = (code, data) =>
-  axiosClient.patch(`/admin/destinations/${code}`, data);
+export const updateProvince = (code, data) =>
+  axiosClient.patch(`/admin/provinces/${code}`, data);
 
-export const updateDestinationBanner = (code, file) => {
+export const updateProvinceBanner = (code, file) => {
   const formData = new FormData();
   formData.append("bannerImage", file);
-  return axiosClient.put(
-    `/admin/destinations/${code}/banner`,
-    formData,
-    multipartConfig,
-  );
+  return axiosClient.put(`/admin/provinces/${code}/banner`, formData, multipartConfig);
 };
+
+// ===== Destinations (điểm đến thuộc tỉnh) =====
+/** params: { province, status, search } → [{ ..., province: { _id, code, name, isActive }, postCount, serviceCount }] */
+export const getDestinations = async (params) => {
+  const res = await axiosClient.get("/admin/destinations", { params });
+  return res.data || [];
+};
+
+/** formData: name, slug, province, status, shortDescription, bannerImage, galleryImages[] */
+export const createDestination = (formData) =>
+  axiosClient.post("/admin/destinations", formData, multipartConfig);
+
+/** formData như trên + keepGallery (JSON mảng URL ảnh cũ giữ lại) */
+export const updateDestination = (id, formData) =>
+  axiosClient.put(`/admin/destinations/${id}`, formData, multipartConfig);
+
+export const deleteDestination = (id) => axiosClient.delete(`/admin/destinations/${id}`);
 
 // ===== Events =====
 export const getEvents = async () => {

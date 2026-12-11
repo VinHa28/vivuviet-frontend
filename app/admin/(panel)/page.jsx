@@ -11,7 +11,8 @@ import { TierTag } from "@/components/admin/StatusTag";
 import { formatDate } from "@/components/admin/constants";
 
 const EMPTY_STATS = {
-  activeDestinations: 0,
+  activeProvinces: 0,
+  publishedDestinations: 0,
   posts: { total: 0, pending: 0 },
   services: { total: 0, pending: 0 },
   users: { total: 0, pending: 0 },
@@ -129,9 +130,9 @@ export default function AdminDashboardPage() {
           tone="bg-red-50"
         />
         <StatCard
-          title="Điểm đến đang mở"
-          value={stats.activeDestinations}
-          sub="Trên 34 tỉnh thành"
+          title="Điểm đến đã đăng"
+          value={stats.publishedDestinations}
+          sub={`${stats.activeProvinces} tỉnh thành đang hiển thị`}
           href="/admin/destinations"
           icon={<Globe className="text-green-500" />}
           tone="bg-green-50"

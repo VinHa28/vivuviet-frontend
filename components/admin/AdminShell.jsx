@@ -11,6 +11,7 @@ import {
   ExternalLink,
   FileText,
   Home,
+  Landmark,
   LogOut,
   MapPin,
   Users,
@@ -24,7 +25,8 @@ const MENU = [
   { href: "/admin/partners", label: "Đối tác", icon: Users },
   { href: "/admin/services", label: "Dịch vụ", icon: Briefcase },
   { href: "/admin/posts", label: "Bài viết", icon: FileText },
-  { href: "/admin/destinations", label: "Địa điểm", icon: MapPin },
+  { href: "/admin/provinces", label: "Tỉnh/thành", icon: MapPin },
+  { href: "/admin/destinations", label: "Điểm đến", icon: Landmark },
   { href: "/admin/events", label: "Sự kiện", icon: CalendarDays },
   { href: "/admin/stats", label: "Thống kê", icon: BarChart2 },
 ];

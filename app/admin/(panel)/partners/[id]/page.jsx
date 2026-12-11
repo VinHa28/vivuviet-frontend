@@ -8,6 +8,7 @@ import { ArrowLeft, Eye, FileText, Globe, Layout, Mail, Phone } from "lucide-rea
 import { getPartnerDetails } from "@/services/adminService";
 import PartnerActions from "@/components/admin/PartnerActions";
 import { StatusTag, TierTag } from "@/components/admin/StatusTag";
+import { locationColumn } from "@/components/admin/LocationCell";
 import {
   PARTNER_STATUS,
   REVIEW_STATUS,
@@ -55,7 +56,7 @@ export default function PartnerDetailsPage() {
       dataIndex: "type",
       render: (t) => <Tag color="blue">{SERVICE_TYPES[t] || t}</Tag>,
     },
-    { title: "Địa điểm", dataIndex: ["destination", "name"] },
+    locationColumn,
     { title: "Giá từ", dataIndex: "priceFrom", render: formatPrice },
     {
       title: "Lượt xem",
@@ -72,7 +73,7 @@ export default function PartnerDetailsPage() {
 
   const postColumns = [
     { title: "Tiêu đề", dataIndex: "title" },
-    { title: "Địa điểm", dataIndex: ["destinationId", "name"] },
+    locationColumn,
     { title: "Ngày gửi", dataIndex: "createdAt", render: formatDate },
     {
       title: "Trạng thái",

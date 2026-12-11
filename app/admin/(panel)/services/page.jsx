@@ -24,6 +24,7 @@ import {
   updateServiceFlags,
   updateServiceStatus,
 } from "@/services/adminService";
+import LocationCell, { locationColumn } from "@/components/admin/LocationCell";
 import PageHeader from "@/components/admin/PageHeader";
 import ReasonModal from "@/components/admin/ReasonModal";
 import { StatusTag, TierTag } from "@/components/admin/StatusTag";
@@ -129,7 +130,7 @@ export default function ServicesPage() {
         </div>
       ),
     },
-    { title: "Địa điểm", dataIndex: ["destination", "name"] },
+    locationColumn,
     {
       title: "Giá từ",
       dataIndex: "priceFrom",
@@ -264,7 +265,9 @@ export default function ServicesPage() {
               <Descriptions.Item label="Đối tác">
                 {viewing.partner?.businessName} ({viewing.partner?.email})
               </Descriptions.Item>
-              <Descriptions.Item label="Địa điểm">{viewing.destination?.name}</Descriptions.Item>
+              <Descriptions.Item label="Địa điểm">
+                <LocationCell record={viewing} />
+              </Descriptions.Item>
               <Descriptions.Item label="Giá">
                 {formatPrice(viewing.priceFrom)}
                 {viewing.priceTo ? ` – ${formatPrice(viewing.priceTo)}` : ""}
