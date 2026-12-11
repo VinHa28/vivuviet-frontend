@@ -22,7 +22,11 @@ export default function PartnerActions({ partner, onChanged, showDetail = true }
     setLoading(true);
     try {
       const res = await updatePartnerStatus(partner._id, status, reason);
-      message.success(res.message || "Cập nhật thành công");
+      if (res.data?.emailSent === false) {
+        message.warning(res.message, 6);
+      } else {
+        message.success(res.message || "Cập nhật thành công");
+      }
       setReasonAction(null);
       onChanged?.();
     } catch (error) {
