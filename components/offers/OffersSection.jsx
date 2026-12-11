@@ -39,9 +39,10 @@ export default function OffersSection({ initialFilters = null }) {
 
     if (filters.province && filters.province !== "All") {
       const searchTerm = filters.province.toLowerCase().trim();
+      // Ưu tiên tỉnh gắn với dịch vụ; dịch vụ cũ thì dò trong địa chỉ
       result = result.filter((offer) => {
-        const addressLower = offer.address.toLowerCase();
-        return addressLower.includes(searchTerm);
+        if (offer.province?.name?.toLowerCase() === searchTerm) return true;
+        return (offer.address || "").toLowerCase().includes(searchTerm);
       });
     }
 

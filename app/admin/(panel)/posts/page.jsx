@@ -8,6 +8,7 @@ import {
   deletePost,
   getAllPosts,
   getDestinations,
+  getProvinces,
   updatePost,
   updatePostStatus,
 } from "@/services/adminService";
@@ -17,6 +18,7 @@ import { StatusTag } from "@/components/admin/StatusTag";
 import { REVIEW_STATUS, formatDate } from "@/components/admin/constants";
 import TextEditorModal from "@/components/ui/TextEditorModal";
 import ImageModal from "@/components/ui/ImageModal";
+import { locationColumn } from "@/components/admin/LocationCell";
 
 const STATUS_TABS = [
   { value: "all", label: "Tất cả" },
@@ -105,7 +107,7 @@ export default function PostsPage() {
         </div>
       ),
     },
-    { title: "Địa điểm", dataIndex: ["destinationId", "name"] },
+    locationColumn,
     {
       title: "Người viết",
       key: "createdBy",
@@ -252,7 +254,9 @@ export default function PostsPage() {
         initialData={editor.post}
         onSubmit={handleSubmit}
         onCloseModal={() => setEditor({ open: false, post: null })}
+        loadProvinces={getProvinces}
         loadDestinations={getDestinations}
+        showLocationStatus
         submitText={editor.post ? "Cập nhật" : "Đăng bài (duyệt ngay)"}
       />
 

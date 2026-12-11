@@ -82,8 +82,8 @@ export default function StatsPage() {
           <BarList items={partnersByTier} labelOf={(i) => <TierTag tier={i.tier} />} />
         </Card>
 
-        <Card title="Điểm đến có nhiều bài viết nhất">
-          <BarList items={stats.postsByDestination} labelOf={(i) => i.name} suffix=" bài" />
+        <Card title="Tỉnh thành có nhiều bài viết nhất">
+          <BarList items={stats.postsByProvince} labelOf={(i) => i.name} suffix=" bài" />
         </Card>
 
         <Card title="Top dịch vụ xem nhiều" className="xl:col-span-2">
