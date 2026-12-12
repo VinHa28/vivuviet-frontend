@@ -69,6 +69,11 @@ body {
 .maps svg path.city {
   fill: var(--color-primary);
   fill-opacity: 1;
+  /* Viền trắng để các thành phố nằm cạnh nhau không dính thành một mảng.
+     paint-order vẽ viền dưới nền nên đảo nhỏ (Hoàng Sa...) không bị viền che mất. */
+  stroke: #fff;
+  stroke-width: 1.4;
+  paint-order: stroke;
 }
 
 .maps svg path.province:hover {
