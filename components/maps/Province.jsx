@@ -5,6 +5,7 @@ export default function Province({
   onProvinceLeave,
   setActiveProvince,
   province,
+  selected,
 }) {
   return (
     <path
@@ -16,7 +17,7 @@ export default function Province({
       strokeLinejoin="round"
       id={province.slug}
       data-name={province.name}
-      className={`province ${province.active ? "active" : ""}`}
+      className={`province ${province.isCity ? "city" : ""} ${selected ? "provinceActive" : ""}`}
       onMouseMove={(e) => onProvinceHover(e, province.slug, province.name)}
       onMouseLeave={onProvinceLeave}
       onClick={() => setActiveProvince(province)}

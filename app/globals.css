@@ -65,8 +65,10 @@ body {
   transition: all 0.25s;
 }
 
-.maps svg path.active {
+/* Thành phố trực thuộc trung ương: đỏ. Đang hover / đang chọn: vàng. */
+.maps svg path.city {
   fill: var(--color-primary);
+  fill-opacity: 1;
 }
 
 .maps svg path.province:hover {

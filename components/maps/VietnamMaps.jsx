@@ -3,7 +3,7 @@ import Province from "@/components/maps/Province";
 import { provinces } from "@/mock/provinces";
 import React, { useState } from "react";
 
-export default function VietnamMaps({ setActiveProvince }) {
+export default function VietnamMaps({ activeSlug, setActiveProvince }) {
   const [tooltip, setTooltip] = useState({
     visible: false,
     x: 0,
@@ -47,6 +47,7 @@ export default function VietnamMaps({ setActiveProvince }) {
           <Province
             key={province.slug}
             province={province}
+            selected={province.slug === activeSlug}
             onProvinceLeave={handleMouseLeave}
             onProvinceHover={hanldeMouseMove}
             setActiveProvince={setActiveProvince}
