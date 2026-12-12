@@ -10,7 +10,10 @@ export default function ExploreSection() {
     <section className="pt-40 -mt-22.5" id="explore">
       <div className="grid grid-cols-2">
         <div>
-          <VietnamMaps setActiveProvince={setActiveProvince} />
+          <VietnamMaps
+            activeSlug={activeProvince?.slug}
+            setActiveProvince={setActiveProvince}
+          />
         </div>
         <div>
           {activeProvince ? (
