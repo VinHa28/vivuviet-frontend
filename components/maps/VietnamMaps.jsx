@@ -53,6 +53,17 @@ export default function VietnamMaps({ activeSlug, setActiveProvince }) {
             setActiveProvince={setActiveProvince}
           />
         ))}
+        {/* Ngôi sao đánh dấu Thủ đô. Vẽ sau cùng để nằm trên Hà Nội, không chặn hover/click.
+            Viền đỏ giữ cho sao vẫn thấy được khi Hà Nội đang được chọn (nền vàng). */}
+        <path
+          d="M155.3 77.4L156.65 81.54H161.01L157.49 84.11L158.83 88.25L155.3 85.7L151.77 88.25L153.11 84.11L149.59 81.54H153.95Z"
+          fill="var(--color-secondary)"
+          stroke="var(--color-primary)"
+          strokeWidth="1"
+          paintOrder="stroke"
+          pointerEvents="none"
+          aria-hidden="true"
+        />
       </svg>
     </div>
   );
