@@ -7,7 +7,6 @@ import { provinces } from "@/mock/offers";
 import OfferCard from "@/components/offers/OfferCard";
 import OfferFilters from "@/components/offers/OfferFilters";
 import PartnersRow from "@/components/offers/PartnersRow";
-import FloatingChat from "../ui/FloatingChat";
 import { getAllOffers } from "@/services/offerService";
 
 export default function OffersSection({ initialFilters = null }) {
@@ -140,7 +139,6 @@ export default function OffersSection({ initialFilters = null }) {
 
   return (
     <section className="mt-15 pb-20">
-      <FloatingChat />
       {/* Header – Editorial Split */}
       <div className="max-w-300 mx-auto px-10 mb-20 grid grid-cols-2 gap-15 items-center">
         {/* Left content */}
