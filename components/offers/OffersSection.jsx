@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import Image from "next/image";
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
 import { provinces } from "@/mock/offers";
@@ -8,6 +8,15 @@ import OfferCard from "@/components/offers/OfferCard";
 import OfferFilters from "@/components/offers/OfferFilters";
 import PartnersRow from "@/components/offers/PartnersRow";
 import { getAllOffers } from "@/services/offerService";
+
+/** Các ô phân trang, nhiều nhất 5 ô để vừa màn hình điện thoại. Chuỗi là dấu "...". */
+const getPageItems = (current, total) => {
+  if (total <= 5) return Array.from({ length: total }, (_, i) => i + 1);
+  if (current <= 3) return [1, 2, 3, "dots-end", total];
+  if (current >= total - 2)
+    return [1, "dots-start", total - 2, total - 1, total];
+  return [1, "dots-start", current, "dots-end", total];
+};
 
 export default function OffersSection({ initialFilters = null }) {
   const ITEMS_PER_PAGE = 6;
@@ -27,6 +36,7 @@ export default function OffersSection({ initialFilters = null }) {
   const [showSortMenu, setShowSortMenu] = useState(false);
   const [showFilters, setShowFilters] = useState(false); // chỉ dùng dưới lg
   const [currentPage, setCurrentPage] = useState(1);
+  const listRef = useRef(null);
 
   const filteredOffers = useMemo(() => {
     let result = [...offers];
@@ -102,6 +112,17 @@ export default function OffersSection({ initialFilters = null }) {
     startIndex,
     startIndex + ITEMS_PER_PAGE,
   );
+
+  const goToPage = (page) => {
+    setCurrentPage(page);
+    // Desktop cuộn lên đầu trang; mobile cuộn về đầu danh sách để khỏi phải
+    // lướt lại qua phần giới thiệu
+    if (window.matchMedia("(min-width: 1024px)").matches) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      listRef.current?.scrollIntoView({ behavior: "smooth" });
+    }
+  };
 
   const sortOptions = [
     {
@@ -207,7 +228,7 @@ export default function OffersSection({ initialFilters = null }) {
         />
 
         {/* Main Content Area */}
-        <div className="flex-1 min-w-0">
+        <div ref={listRef} className="flex-1 min-w-0 scroll-mt-20">
           {/* Top Bar - Filter (mobile) + Sort */}
           <div className="flex items-center gap-3 mb-6 lg:mb-7.5">
             <button
@@ -282,15 +303,13 @@ export default function OffersSection({ initialFilters = null }) {
 
               {/* Pagination Controls */}
               {totalPages > 1 && (
-                <div className="flex justify-center items-center gap-2 mt-12.5">
+                <div className="flex justify-center items-center gap-1.5 sm:gap-2 mt-10 lg:mt-12.5">
                   {/* Previous Button */}
                   <button
-                    onClick={() => {
-                      setCurrentPage((prev) => Math.max(prev - 1, 1));
-                      window.scrollTo({ top: 0, behavior: "smooth" });
-                    }}
+                    onClick={() => goToPage(currentPage - 1)}
                     disabled={currentPage === 1}
-                    className="w-10 h-10 flex items-center justify-center border border-primary rounded-sm disabled:opacity-30 transition"
+                    aria-label="Trang trước"
+                    className="w-9 sm:w-10 h-10 flex items-center justify-center border border-primary rounded-sm disabled:opacity-30 transition"
                   >
                     <span
                       className={`text-xl ${currentPage === 1 ? "text-gray-400" : "text-primary"}`}
@@ -300,83 +319,36 @@ export default function OffersSection({ initialFilters = null }) {
                   </button>
 
                   {/* Page Numbers */}
-                  <div className="flex gap-2">
-                    {totalPages <= 5 ? (
-                      [...Array(totalPages)].map((_, i) => {
-                        const pageNumber = i + 1;
-                        return (
-                          <button
-                            key={pageNumber}
-                            onClick={() => {
-                              setCurrentPage(pageNumber);
-                              window.scrollTo({ top: 0, behavior: "smooth" });
-                            }}
-                            className={`w-10 h-10 rounded-sm border font-bold transition ${
-                              currentPage === pageNumber
-                                ? "bg-primary text-white border-primary"
-                                : "border-primary text-primary bg-white"
-                            }`}
-                          >
-                            {pageNumber}
-                          </button>
-                        );
-                      })
+                  {getPageItems(currentPage, totalPages).map((item) =>
+                    typeof item === "number" ? (
+                      <button
+                        key={item}
+                        onClick={() => goToPage(item)}
+                        aria-current={currentPage === item ? "page" : undefined}
+                        className={`w-9 sm:w-10 h-10 rounded-sm border font-bold transition ${
+                          currentPage === item
+                            ? "bg-primary text-white border-primary"
+                            : "border-primary text-primary bg-white"
+                        }`}
+                      >
+                        {item}
+                      </button>
                     ) : (
-                      <>
-                        {/* Logic hiển thị thu gọn khi nhiều trang */}
-                        {[...Array(totalPages)].map((_, i) => {
-                          const pageNumber = i + 1;
-                          // Hiển thị trang 1, 2, 3 và trang cuối, hoặc trang đang active
-                          if (
-                            pageNumber <= 3 ||
-                            pageNumber === totalPages ||
-                            pageNumber === currentPage
-                          ) {
-                            return (
-                              <button
-                                key={pageNumber}
-                                onClick={() => {
-                                  setCurrentPage(pageNumber);
-                                  window.scrollTo({
-                                    top: 0,
-                                    behavior: "smooth",
-                                  });
-                                }}
-                                className={`w-10 h-10 rounded-sm border font-bold transition ${
-                                  currentPage === pageNumber
-                                    ? "bg-primary text-white border-primary"
-                                    : "border-primary text-primary bg-white"
-                                }`}
-                              >
-                                {pageNumber}
-                              </button>
-                            );
-                          }
-                          // Hiển thị dấu ba chấm
-                          if (pageNumber === 4 && totalPages > 5) {
-                            return (
-                              <span
-                                key="dots"
-                                className="w-10 h-10 flex items-end justify-center text-[#A5200B] font-bold"
-                              >
-                                ...
-                              </span>
-                            );
-                          }
-                          return null;
-                        })}
-                      </>
-                    )}
-                  </div>
+                      <span
+                        key={item}
+                        className="w-5 sm:w-10 h-10 flex items-end justify-center text-primary font-bold"
+                      >
+                        ...
+                      </span>
+                    ),
+                  )}
 
                   {/* Next Button */}
                   <button
-                    onClick={() => {
-                      setCurrentPage((prev) => Math.min(prev + 1, totalPages));
-                      window.scrollTo({ top: 0, behavior: "smooth" });
-                    }}
+                    onClick={() => goToPage(currentPage + 1)}
                     disabled={currentPage === totalPages}
-                    className="w-10 h-10 flex items-center justify-center border border-primary rounded-lg disabled:opacity-30 transition"
+                    aria-label="Trang sau"
+                    className="w-9 sm:w-10 h-10 flex items-center justify-center border border-primary rounded-sm disabled:opacity-30 transition"
                   >
                     <span
                       className={`text-xl ${currentPage === totalPages ? "text-gray-400" : "text-primary"}`}
