@@ -4,6 +4,23 @@ import Image from 'next/image';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 
+/**
+ * Vị trí từng ô ảnh. Desktop: 4 cột, ô 1 và 4 cao gấp đôi, ô 5 rộng gấp đôi.
+ * Mobile: 2 cột, chọn cỡ theo số ảnh để lưới không bị hở.
+ */
+const getTileClass = (idx, count) => {
+    let mobile = '';
+    if (idx === 0) mobile = count === 1 ? 'col-span-2 row-span-2' : 'row-span-2';
+    else if (idx === 1 && count === 2) mobile = 'row-span-2';
+    else if (idx === 3 && count === 4) mobile = 'col-span-2';
+
+    let desktop = 'md:col-span-1 md:row-span-1';
+    if (idx === 0 || idx === 3) desktop = 'md:col-span-1 md:row-span-2';
+    else if (idx === 4) desktop = 'md:col-span-2 md:row-span-1';
+
+    return `${mobile} ${desktop}`;
+};
+
 export default function Gallery({ images }) {
     const [selectedImageIndex, setSelectedImageIndex] = useState(null);
     const [isAnimating, setIsAnimating] = useState(false);
@@ -48,6 +65,8 @@ export default function Gallery({ images }) {
 
     if (total === 0) return null;
 
+    const tiles = images.slice(0, 5);
+
     const showNext = (e) => {
         e.stopPropagation();
         step(1);
@@ -71,24 +90,19 @@ export default function Gallery({ images }) {
     };
 
     return (
-        <section className="w-screen relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] bg-white py-3 ">
+        <section className="w-screen relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] bg-white pt-8 pb-3 lg:pt-3">
             <div className="max-w-[1170px] mx-auto px-4">
-                <h2 className="text-4xl font-bold text-secondary mb-8 uppercase text-center tracking-widest font-primary">
+                <h2 className="text-2xl md:text-4xl font-bold text-secondary mb-6 lg:mb-8 uppercase text-center tracking-wide lg:tracking-widest font-primary">
                     Khoảnh khắc
                 </h2>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 w-full auto-rows-[200px] md:auto-rows-[300px]">
-                {images.slice(0, 5).map((img, idx) => (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-4 w-full auto-rows-[160px] sm:auto-rows-[200px] md:auto-rows-[300px]">
+                {tiles.map((img, idx) => (
                     <div
                         key={idx}
                         onClick={() => openLightbox(idx)}
-                        className={`overflow-hidden cursor-zoom-in relative ${idx === 0 || idx === 3
-                            ? 'col-span-1 row-span-2'
-                            : idx === 4
-                                ? 'col-span-2'
-                                : 'col-span-1'
-                            }`}
+                        className={`overflow-hidden cursor-zoom-in relative ${getTileClass(idx, tiles.length)}`}
                     >
                         <Image
                             src={img.image}
