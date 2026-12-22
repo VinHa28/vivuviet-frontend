@@ -13,7 +13,7 @@ export default function SiteChrome({ children }) {
     <>
       <Header />
       {/* Tối ưu SEO: dùng thẻ <main> cho nội dung chính */}
-      <main className="min-h-screen pt-22.5 max-w-292.5 mx-auto">
+      <main className="min-h-screen pt-16 lg:pt-22.5 max-w-292.5 mx-auto">
         {children}
       </main>
       <FloatingChat />

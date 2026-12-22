@@ -77,19 +77,20 @@ export default function LoginModal() {
       onClick={() => setShowLoginModal(false)}
     >
       <div
-        className="relative bg-white rounded-2xl shadow-xl p-8 w-full max-w-md animate-in fade-in zoom-in duration-200"
+        className="relative bg-white rounded-2xl shadow-xl p-5 sm:p-8 w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto animate-in fade-in zoom-in duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={() => setShowLoginModal(false)}
-          className="absolute top-4 right-4 p-1 hover:bg-gray-100 rounded-full transition-colors"
+          aria-label="Đóng"
+          className="absolute top-3 right-3 sm:top-4 sm:right-4 p-1 hover:bg-gray-100 rounded-full transition-colors"
         >
           <X size={24} className="text-gray-600" />
         </button>
 
         <div className="text-center mb-6">
-          <h1 className="text-3xl font-bold text-gray-900">Đăng nhập</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Đăng nhập</h1>
           <p className="text-gray-500 mt-2">Chào mừng bạn trở lại VivuViet</p>
         </div>
 

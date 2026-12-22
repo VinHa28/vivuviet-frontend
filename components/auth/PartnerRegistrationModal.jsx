@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { X, Loader2 } from "lucide-react";
 import { registerPartner } from "@/services/authService";
+import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import { tierInfo } from "@/mock/constants";
 import StatusResult from "@/components/ui/StatusResult";
@@ -99,12 +100,12 @@ export default function PartnerRegistrationModal({
   return (
     <>
       {isOpen && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-100 p-4">
+          <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[90dvh] overflow-y-auto shadow-2xl">
             {/* Header */}
-            <div className="sticky top-0 bg-white border-b border-gray-200 px-8 py-6 flex items-center justify-between">
+            <div className="sticky top-0 z-10 bg-white border-b border-gray-200 px-5 py-4 sm:px-8 sm:py-6 flex items-center justify-between">
               <div>
-                <h2 className="text-2xl font-bold text-text-primary">
+                <h2 className="text-xl sm:text-2xl font-bold text-text-primary">
                   Đăng ký đối tác
                 </h2>
                 <p className="text-sm text-text-secondary mt-1">
@@ -114,6 +115,7 @@ export default function PartnerRegistrationModal({
               </div>
               <button
                 onClick={onClose}
+                aria-label="Đóng"
                 className="text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
                 disabled={isLoading}
               >
@@ -122,7 +124,7 @@ export default function PartnerRegistrationModal({
             </div>
 
             {/* Form */}
-            <form onSubmit={handleSubmit} className="px-8 py-6">
+            <form onSubmit={handleSubmit} className="px-5 py-5 sm:px-8 sm:py-6">
               {error && (
                 <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg text-red-600 text-sm">
                   {error}
@@ -148,7 +150,7 @@ export default function PartnerRegistrationModal({
                 </div>
 
                 {/* Password */}
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-4">
                   <div>
                     <label className="block text-sm font-semibold text-text-primary mb-2">
                       Mật khẩu <span className="text-red-500">*</span>
