@@ -39,7 +39,7 @@ export default function ProvinceClient({ province }) {
       />
 
       {!hasPosts && province.shortDescription && (
-        <p className="max-w-3xl mx-auto px-4 pt-10 text-center text-lg text-gray-600">
+        <p className="max-w-3xl mx-auto px-4 pt-8 lg:pt-10 text-center text-base lg:text-lg text-gray-600">
           {province.shortDescription}
         </p>
       )}
