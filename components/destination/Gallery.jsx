@@ -1,37 +1,73 @@
 'use client';
 
 import Image from 'next/image';
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 
 export default function Gallery({ images }) {
     const [selectedImageIndex, setSelectedImageIndex] = useState(null);
     const [isAnimating, setIsAnimating] = useState(false);
 
-    if (!images || images.length === 0) return null;
+    const touchStartX = useRef(null);
+    const total = images?.length || 0;
+    const isOpen = selectedImageIndex !== null;
 
     const openLightbox = (index) => {
         setSelectedImageIndex(index);
-        document.body.style.overflow = 'hidden';
         setTimeout(() => setIsAnimating(true), 10);
     };
 
-    const closeLightbox = () => {
+    const closeLightbox = useCallback(() => {
         setIsAnimating(false);
-        setTimeout(() => {
-            setSelectedImageIndex(null);
-            document.body.style.overflow = 'auto';
-        }, 300);
-    };
+        setTimeout(() => setSelectedImageIndex(null), 300);
+    }, []);
+
+    const step = useCallback(
+        (delta) => setSelectedImageIndex((prev) => (prev === null ? prev : (prev + delta + total) % total)),
+        [total],
+    );
+
+    // Khi đang xem ảnh: khoá cuộn trang, điều khiển bằng bàn phím
+    useEffect(() => {
+        if (!isOpen) return;
+
+        const onKeyDown = (e) => {
+            if (e.key === 'Escape') closeLightbox();
+            if (e.key === 'ArrowRight') step(1);
+            if (e.key === 'ArrowLeft') step(-1);
+        };
+
+        // Thanh cuộn của trang thuộc về <html> (xem overflow-x trong globals.css)
+        document.documentElement.style.overflow = 'hidden';
+        document.addEventListener('keydown', onKeyDown);
+        return () => {
+            document.documentElement.style.overflow = '';
+            document.removeEventListener('keydown', onKeyDown);
+        };
+    }, [isOpen, closeLightbox, step]);
+
+    if (total === 0) return null;
 
     const showNext = (e) => {
         e.stopPropagation();
-        setSelectedImageIndex((prev) => (prev + 1) % images.length);
+        step(1);
     };
 
     const showPrev = (e) => {
         e.stopPropagation();
-        setSelectedImageIndex((prev) => (prev - 1 + images.length) % images.length);
+        step(-1);
+    };
+
+    // Vuốt ngang để chuyển ảnh trên màn hình cảm ứng
+    const handleTouchStart = (e) => {
+        touchStartX.current = e.touches.length === 1 ? e.touches[0].clientX : null;
+    };
+
+    const handleTouchEnd = (e) => {
+        if (touchStartX.current === null || total < 2) return;
+        const distance = e.changedTouches[0].clientX - touchStartX.current;
+        touchStartX.current = null;
+        if (Math.abs(distance) > 50) step(distance < 0 ? 1 : -1);
     };
 
     return (
@@ -67,12 +103,14 @@ export default function Gallery({ images }) {
 
             {selectedImageIndex !== null && (
                 <div
-                    className={`fixed inset-0 bg-black/50 z-[999] flex items-center justify-center p-4 md:p-10 transition-opacity duration-300 ${isAnimating ? 'opacity-100' : 'opacity-0'
+                    className={`fixed inset-0 bg-black/80 z-[999] flex items-center justify-center md:p-10 transition-opacity duration-300 ${isAnimating ? 'opacity-100' : 'opacity-0'
                         }`}
                     role="dialog"
                     aria-modal="true"
                     aria-label="Image gallery lightbox"
                     onClick={closeLightbox}
+                    onTouchStart={handleTouchStart}
+                    onTouchEnd={handleTouchEnd}
                 >
                     <button
                         onClick={closeLightbox}
@@ -84,14 +122,14 @@ export default function Gallery({ images }) {
 
                     <button
                         onClick={showPrev}
-                        className="absolute left-4 bg-black/40 text-white hover:text-secondary transition-colors p-2 rounded-full"
+                        className="absolute left-2 md:left-4 z-10 bg-black/40 text-white hover:text-secondary transition-colors p-2 rounded-full"
                         aria-label="Previous image"
                     >
                         <ChevronLeft className="w-8 h-8" aria-hidden="true" />
                     </button>
 
                     <div
-                        className={`relative max-w-5xl max-h-full transition-all duration-500 ease-out transform ${isAnimating ? 'translate-y-0 opacity-100' : '-translate-y-20 opacity-0'
+                        className={`relative w-full max-w-5xl h-[75dvh] md:h-full transition-all duration-500 ease-out transform ${isAnimating ? 'translate-y-0 opacity-100' : '-translate-y-20 opacity-0'
                             }`}
                         onClick={(e) => e.stopPropagation()}
                     >
@@ -99,8 +137,9 @@ export default function Gallery({ images }) {
                             src={images[selectedImageIndex].image}
                             alt={images[selectedImageIndex].alt || ''}
                             fill
+                            loading="eager"
                             sizes="(min-width: 1024px) 1024px, 90vw"
-                            className="object-contain shadow-2xl"
+                            className="object-contain"
                         />
                     </div>
 
@@ -110,7 +149,7 @@ export default function Gallery({ images }) {
 
                     <button
                         onClick={showNext}
-                        className="absolute right-4 bg-black/40 text-white hover:text-secondary transition-colors p-2 rounded-full"
+                        className="absolute right-2 md:right-4 z-10 bg-black/40 text-white hover:text-secondary transition-colors p-2 rounded-full"
                         aria-label="Next image"
                     >
                         <ChevronRight className="w-8 h-8" aria-hidden="true" />
