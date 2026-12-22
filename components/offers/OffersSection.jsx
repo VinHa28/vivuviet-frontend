@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo, useEffect } from "react";
 import Image from "next/image";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, SlidersHorizontal } from "lucide-react";
 import { provinces } from "@/mock/offers";
 import OfferCard from "@/components/offers/OfferCard";
 import OfferFilters from "@/components/offers/OfferFilters";
@@ -25,6 +25,7 @@ export default function OffersSection({ initialFilters = null }) {
 
   const [sortBy, setSortBy] = useState("featured");
   const [showSortMenu, setShowSortMenu] = useState(false);
+  const [showFilters, setShowFilters] = useState(false); // chỉ dùng dưới lg
   const [currentPage, setCurrentPage] = useState(1);
 
   const filteredOffers = useMemo(() => {
@@ -124,6 +125,12 @@ export default function OffersSection({ initialFilters = null }) {
 
   const currentSort = sortOptions.find((opt) => opt.value === sortBy);
 
+  const activeFilterCount = [
+    filters.type !== "all",
+    filters.province !== "All",
+    filters.priceRange !== "all",
+  ].filter(Boolean).length;
+
   useEffect(() => {
     const fetchOffers = async () => {
       try {
@@ -138,9 +145,9 @@ export default function OffersSection({ initialFilters = null }) {
   }, []);
 
   return (
-    <section className="mt-15 pb-20">
+    <section className="mt-8 lg:mt-15 pb-20 px-4 xl:px-0">
       {/* Header – Editorial Split */}
-      <div className="max-w-300 mx-auto px-10 mb-20 grid grid-cols-2 gap-15 items-center">
+      <div className="max-w-300 mx-auto lg:px-10 mb-10 lg:mb-20 grid md:grid-cols-2 gap-8 lg:gap-15 items-center">
         {/* Left content */}
         <div>
           <span className="inline-flex items-center gap-2 text-secondary text-sm tracking-wide">
@@ -148,21 +155,21 @@ export default function OffersSection({ initialFilters = null }) {
             Travel Deals
           </span>
 
-          <h1 className="mt-6 text-[44px] leading-tight font-semibold text-text-primary">
+          <h1 className="mt-4 lg:mt-6 text-[32px] lg:text-[44px] leading-tight font-semibold text-text-primary">
             Ưu đãi du lịch <br />
-            <span className="font-script-1 text-[58px] text-secondary">
+            <span className="font-script-1 text-[44px] lg:text-[58px] text-secondary">
               được tuyển chọn
             </span>
           </h1>
 
-          <p className="mt-6 max-w-130 text-text-secondary text-lg leading-relaxed">
+          <p className="mt-4 lg:mt-6 max-w-130 text-text-secondary text-base lg:text-lg leading-relaxed">
             Những hành trình, trải nghiệm và dịch vụ du lịch chất lượng cao —
             được VivuViet chọn lọc từ các đối tác uy tín trên khắp Việt Nam.
           </p>
         </div>
 
         {/* Right visual */}
-        <div className="relative h-80">
+        <div className="relative h-80 hidden md:block">
           <div className="absolute top-0 right-0 w-55 h-70 rounded-2xl overflow-hidden">
             <Image
               src="/images/ha_long.jpg"
@@ -194,26 +201,54 @@ export default function OffersSection({ initialFilters = null }) {
           filters={filters}
           onFilterChange={handleFilterChange}
           provinces={provinces}
+          open={showFilters}
+          onClose={() => setShowFilters(false)}
+          resultCount={filteredOffers.length}
         />
 
         {/* Main Content Area */}
-        <div className="flex-1">
-          {/* Top Bar - Sort */}
-          <div className="flex justify-between items-center mb-7.5">
-            <div className="relative">
+        <div className="flex-1 min-w-0">
+          {/* Top Bar - Filter (mobile) + Sort */}
+          <div className="flex items-center gap-3 mb-6 lg:mb-7.5">
+            <button
+              type="button"
+              onClick={() => setShowFilters(true)}
+              aria-expanded={showFilters}
+              aria-controls="offer-filters"
+              className="lg:hidden shrink-0 flex items-center gap-2 px-4 h-11 border border-primary rounded-md text-primary"
+            >
+              <SlidersHorizontal size={16} />
+              Bộ lọc
+              {activeFilterCount > 0 && (
+                <span className="min-w-5 h-5 px-1 rounded-full bg-primary text-white text-xs font-bold flex items-center justify-center">
+                  {activeFilterCount}
+                </span>
+              )}
+            </button>
+
+            <div className="relative flex-1 min-w-0 sm:flex-none">
               <button
                 onClick={() => setShowSortMenu(!showSortMenu)}
-                className="flex items-center gap-2 px-4 py-2 border border-primary rounded-md hover:bg-gray-50 transition"
+                aria-expanded={showSortMenu}
+                className="w-full sm:w-auto h-11 lg:h-auto flex items-center justify-between gap-2 px-4 py-2 border border-primary rounded-md hover:bg-gray-50 transition"
               >
-                <span>Sắp xếp:</span>
-                <span className="font-normal text-primary">
+                <span className="sr-only sm:not-sr-only">Sắp xếp:</span>
+                <span className="font-normal text-primary truncate">
                   {currentSort?.label || "Ưu đãi nổi bật"}
                 </span>
-                <ChevronDown size={16} />
+                <ChevronDown size={16} className="shrink-0" />
               </button>
 
+              {/* Chạm ra ngoài để đóng */}
               {showSortMenu && (
-                <div className="absolute right-0 mt-2 w-70 bg-white border border-gray-200 rounded-md shadow-lg z-10 overflow-hidden">
+                <div
+                  className="fixed inset-0 z-10"
+                  onClick={() => setShowSortMenu(false)}
+                />
+              )}
+
+              {showSortMenu && (
+                <div className="absolute right-0 mt-2 w-70 bg-white border border-gray-200 rounded-md shadow-lg z-20 overflow-hidden">
                   {sortOptions.map((option) => (
                     <button
                       key={option.value}
@@ -239,7 +274,7 @@ export default function OffersSection({ initialFilters = null }) {
           {/* Offers Grid */}
           {filteredOffers.length > 0 ? (
             <>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6 lg:gap-8 justify-items-center lg:justify-items-stretch">
                 {paginatedOffers.map((offer) => (
                   <OfferCard key={offer._id} offer={offer} />
                 ))}
