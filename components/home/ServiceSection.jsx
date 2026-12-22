@@ -7,6 +7,11 @@ import { useRouter } from "next/navigation";
 import AutocompleteInput from "@/components/ui/AutocompleteInput";
 import { provinces } from "@/mock/offers";
 
+/** Vạch ngăn giữa các ô tìm kiếm: nằm ngang trên mobile, dọc từ md. */
+const Divider = () => (
+  <div className="h-px w-full md:h-8 md:w-px shrink-0 bg-gray-200" />
+);
+
 const ServiceSection = () => {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState("tours");
@@ -155,14 +160,21 @@ const ServiceSection = () => {
   };
 
   return (
-    <section className="mt-15 bg-white">
+    <section className="mt-10 lg:mt-15 bg-white">
       <div className="max-w-7xl mx-auto px-4">
-        <div className="flex items-center justify-start gap-10 border-b border-gray-100 mb-0 px-4">
+        <div className="flex items-center justify-start gap-4 sm:gap-6 lg:gap-10 border-b border-gray-100 mb-0 lg:px-4 overflow-x-auto no-scrollbar">
           {tabs.map((tab) => (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 pb-4 text-[15px] font-medium transition-all relative group ${
+              onClick={(e) => {
+                setActiveTab(tab.id);
+                e.currentTarget.scrollIntoView({
+                  behavior: "smooth",
+                  block: "nearest",
+                  inline: "center",
+                });
+              }}
+              className={`flex items-center gap-2 pb-4 shrink-0 whitespace-nowrap text-[14px] sm:text-[15px] font-medium transition-all relative group ${
                 activeTab === tab.id
                   ? "text-red-600 border-b-2 border-red-600"
                   : "text-gray-600 hover:text-black border-b-2 border-transparent"
@@ -194,7 +206,7 @@ const ServiceSection = () => {
         </div>
 
         {/* 2. Search Bar Container */}
-        <div className="relative mt-6 bg-white flex items-center py-2 px-2 gap-2">
+        <div className="relative mt-6 bg-white flex flex-col md:flex-row md:items-center p-2 md:gap-2 border border-gray-200 rounded-xl md:border-0 md:rounded-none">
           {activeTab === "tours" && (
             <>
               {/* Destination Autocomplete */}
@@ -205,10 +217,10 @@ const ServiceSection = () => {
                 onChange={(value) => handleInputChange("destination", value)}
                 options={provinces.filter((p) => p !== "All")}
               />
-              <div className="h-8 w-px bg-gray-200"></div>
+              <Divider />
 
               {/* Date Input */}
-              <label className="block flex-1 px-4 py-3">
+              <label className="block md:flex-1 min-w-0 px-4 py-3">
                 <span className="block text-[14px] font-bold text-black whitespace-nowrap mb-1">
                   Bao giờ bạn đi?
                 </span>
@@ -216,20 +228,20 @@ const ServiceSection = () => {
                   type="date"
                   value={searchInputs.tours.date}
                   onChange={(e) => handleInputChange("date", e.target.value)}
-                  className="text-[13px] text-gray-500 bg-transparent outline-none w-full"
+                  className="text-base md:text-[13px] text-gray-500 bg-transparent outline-none w-full"
                 />
               </label>
-              <div className="h-8 w-px bg-gray-200"></div>
+              <Divider />
 
               {/* Group Input */}
-              <label className="block flex-1 px-4 py-3">
+              <label className="block md:flex-1 min-w-0 px-4 py-3">
                 <span className="block text-[14px] font-bold text-black whitespace-nowrap mb-1">
                   Bạn đi cùng ai?
                 </span>
                 <select
                   value={searchInputs.tours.group}
                   onChange={(e) => handleInputChange("group", e.target.value)}
-                  className="text-[13px] text-gray-500 bg-transparent outline-none w-full"
+                  className="text-base md:text-[13px] text-gray-500 bg-transparent outline-none w-full"
                 >
                   <option value="">-- Chọn --</option>
                   <option value="family">Gia đình</option>
@@ -238,17 +250,17 @@ const ServiceSection = () => {
                   <option value="solo">Một mình</option>
                 </select>
               </label>
-              <div className="h-8 w-px bg-gray-200"></div>
+              <Divider />
 
               {/* Budget Input */}
-              <label className="block flex-1 px-4 py-3">
+              <label className="block md:flex-1 min-w-0 px-4 py-3">
                 <span className="block text-[14px] font-bold text-black whitespace-nowrap mb-1">
                   Ngân sách
                 </span>
                 <select
                   value={searchInputs.tours.budget}
                   onChange={(e) => handleInputChange("budget", e.target.value)}
-                  className="text-[13px] text-gray-500 bg-transparent outline-none w-full"
+                  className="text-base md:text-[13px] text-gray-500 bg-transparent outline-none w-full"
                 >
                   <option value="">-- Tất cả --</option>
                   <option value="under-500k">Dưới 500K</option>
@@ -269,8 +281,8 @@ const ServiceSection = () => {
                 onChange={(value) => handleInputChange("location", value)}
                 options={provinces.filter((p) => p !== "All")}
               />
-              <div className="h-8 w-px bg-gray-200"></div>
-              <label className="block flex-1 px-4 py-3">
+              <Divider />
+              <label className="block md:flex-1 min-w-0 px-4 py-3">
                 <span className="block text-[14px] font-bold text-black whitespace-nowrap mb-1">
                   Ngày nhận
                 </span>
@@ -278,11 +290,11 @@ const ServiceSection = () => {
                   type="date"
                   value={searchInputs.hotels.checkIn}
                   onChange={(e) => handleInputChange("checkIn", e.target.value)}
-                  className="text-[13px] text-gray-500 bg-transparent outline-none w-full"
+                  className="text-base md:text-[13px] text-gray-500 bg-transparent outline-none w-full"
                 />
               </label>
-              <div className="h-8 w-px bg-gray-200"></div>
-              <label className="block flex-1 px-4 py-3">
+              <Divider />
+              <label className="block md:flex-1 min-w-0 px-4 py-3">
                 <span className="block text-[14px] font-bold text-black whitespace-nowrap mb-1">
                   Ngày trả
                 </span>
@@ -292,7 +304,7 @@ const ServiceSection = () => {
                   onChange={(e) =>
                     handleInputChange("checkOut", e.target.value)
                   }
-                  className="text-[13px] text-gray-500 bg-transparent outline-none w-full"
+                  className="text-base md:text-[13px] text-gray-500 bg-transparent outline-none w-full"
                 />
               </label>
             </>
@@ -307,7 +319,7 @@ const ServiceSection = () => {
                 onChange={(value) => handleInputChange("from", value)}
                 options={provinces.filter((p) => p !== "All")}
               />
-              <div className="h-8 w-px bg-gray-200"></div>
+              <Divider />
               <AutocompleteInput
                 label="Điểm đến"
                 placeholder="Bạn muốn đi đâu?"
@@ -315,8 +327,8 @@ const ServiceSection = () => {
                 onChange={(value) => handleInputChange("to", value)}
                 options={provinces.filter((p) => p !== "All")}
               />
-              <div className="h-8 w-px bg-gray-200"></div>
-              <label className="block flex-1 px-4 py-3">
+              <Divider />
+              <label className="block md:flex-1 min-w-0 px-4 py-3">
                 <span className="block text-[14px] font-bold text-black whitespace-nowrap mb-1">
                   Ngày khởi hành
                 </span>
@@ -324,7 +336,7 @@ const ServiceSection = () => {
                   type="date"
                   value={searchInputs.transport.date}
                   onChange={(e) => handleInputChange("date", e.target.value)}
-                  className="text-[13px] text-gray-500 bg-transparent outline-none w-full"
+                  className="text-base md:text-[13px] text-gray-500 bg-transparent outline-none w-full"
                 />
               </label>
             </>
@@ -339,8 +351,8 @@ const ServiceSection = () => {
                 onChange={(value) => handleInputChange("location", value)}
                 options={provinces.filter((p) => p !== "All")}
               />
-              <div className="h-8 w-px bg-gray-200"></div>
-              <label className="block flex-1 px-4 py-3">
+              <Divider />
+              <label className="block md:flex-1 min-w-0 px-4 py-3">
                 <span className="block text-[14px] font-bold text-black whitespace-nowrap mb-1">
                   Ngày tham quan
                 </span>
@@ -348,11 +360,11 @@ const ServiceSection = () => {
                   type="date"
                   value={searchInputs.culture.date}
                   onChange={(e) => handleInputChange("date", e.target.value)}
-                  className="text-[13px] text-gray-500 bg-transparent outline-none w-full"
+                  className="text-base md:text-[13px] text-gray-500 bg-transparent outline-none w-full"
                 />
               </label>
-              <div className="h-8 w-px bg-gray-200"></div>
-              <label className="block flex-1 px-4 py-3">
+              <Divider />
+              <label className="block md:flex-1 min-w-0 px-4 py-3">
                 <span className="block text-[14px] font-bold text-black whitespace-nowrap mb-1">
                   Số lượng người
                 </span>
@@ -361,7 +373,7 @@ const ServiceSection = () => {
                   min="1"
                   value={searchInputs.culture.count}
                   onChange={(e) => handleInputChange("count", e.target.value)}
-                  className="text-[13px] text-gray-500 bg-transparent outline-none w-full"
+                  className="text-base md:text-[13px] text-gray-500 bg-transparent outline-none w-full"
                 />
               </label>
             </>
@@ -369,14 +381,14 @@ const ServiceSection = () => {
 
           {activeTab === "activities" && (
             <>
-              <label className="block flex-1 px-4 py-3">
+              <label className="block md:flex-1 min-w-0 px-4 py-3">
                 <span className="block text-[14px] font-bold text-black whitespace-nowrap mb-1">
                   Loại hoạt động
                 </span>
                 <select
                   value={searchInputs.activities.type}
                   onChange={(e) => handleInputChange("type", e.target.value)}
-                  className="text-[13px] text-gray-500 bg-transparent outline-none w-full"
+                  className="text-base md:text-[13px] text-gray-500 bg-transparent outline-none w-full"
                 >
                   <option value="">-- Chọn loại --</option>
                   <option value="sports">Thể thao</option>
@@ -384,7 +396,7 @@ const ServiceSection = () => {
                   <option value="entertainment">Giải trí</option>
                 </select>
               </label>
-              <div className="h-8 w-px bg-gray-200"></div>
+              <Divider />
               <AutocompleteInput
                 label="Địa điểm"
                 placeholder="Chọn nơi muốn tham gia"
@@ -392,8 +404,8 @@ const ServiceSection = () => {
                 onChange={(value) => handleInputChange("location", value)}
                 options={provinces.filter((p) => p !== "All")}
               />
-              <div className="h-8 w-px bg-gray-200"></div>
-              <label className="block flex-1 px-4 py-3">
+              <Divider />
+              <label className="block md:flex-1 min-w-0 px-4 py-3">
                 <span className="block text-[14px] font-bold text-black whitespace-nowrap mb-1">
                   Ngày tham gia
                 </span>
@@ -401,7 +413,7 @@ const ServiceSection = () => {
                   type="date"
                   value={searchInputs.activities.date}
                   onChange={(e) => handleInputChange("date", e.target.value)}
-                  className="text-[13px] text-gray-500 bg-transparent outline-none w-full"
+                  className="text-base md:text-[13px] text-gray-500 bg-transparent outline-none w-full"
                 />
               </label>
             </>
@@ -410,9 +422,10 @@ const ServiceSection = () => {
           <button
             onClick={handleSearch}
             aria-label="Tìm kiếm"
-            className="cursor-pointer w-12 h-12 ml-2 bg-primary hover:bg-secondary text-white p-4 rounded-tl-[10px] rounded-br-[10px] rounded-bl-[5px] rounded-tr-[5px] transition-all shadow-md flex items-center justify-center"
+            className="cursor-pointer w-full md:w-12 h-12 mt-2 md:mt-0 md:ml-2 shrink-0 bg-primary hover:bg-secondary text-white p-4 gap-2 rounded-tl-[10px] rounded-br-[10px] rounded-bl-[5px] rounded-tr-[5px] transition-all shadow-md flex items-center justify-center"
           >
             <Search size={24} strokeWidth={3} aria-hidden="true" />
+            <span className="md:hidden font-medium">Tìm kiếm</span>
           </button>
         </div>
       </div>

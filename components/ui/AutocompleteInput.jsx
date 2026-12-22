@@ -69,7 +69,7 @@ export default function AutocompleteInput({
     };
 
     return (
-        <div className="flex-1 px-4 py-3 relative" ref={containerRef}>
+        <div className="md:flex-1 min-w-0 px-4 py-3 relative" ref={containerRef}>
             <span className="block text-[14px] font-bold text-black whitespace-nowrap mb-1">
                 {label}
             </span>
@@ -81,7 +81,7 @@ export default function AutocompleteInput({
                     value={value}
                     onChange={(e) => onChange(e.target.value)}
                     onFocus={() => setIsOpen(true)}
-                    className="text-[13px] text-gray-500 bg-transparent outline-none w-full pr-8"
+                    className="text-base md:text-[13px] text-gray-500 bg-transparent outline-none w-full pr-8"
                 />
 
                 {/* Clear button */}
@@ -106,12 +106,12 @@ export default function AutocompleteInput({
 
                 {/* Dropdown menu */}
                 {isOpen && filteredOptions.length > 0 && (
-                    <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-md shadow-lg z-50 max-h-48 overflow-y-auto">
+                    <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-md shadow-lg z-30 max-h-48 overflow-y-auto">
                         {filteredOptions.map((option) => (
                             <button
                                 key={option}
                                 onClick={() => handleSelect(option)}
-                                className={`w-full text-left px-4 py-2 text-[13px] transition-colors ${value === option
+                                className={`w-full text-left px-4 py-2.5 md:py-2 text-[15px] md:text-[13px] transition-colors ${value === option
                                         ? "bg-blue-100 text-blue-700 font-semibold"
                                         : "text-gray-600 hover:bg-gray-50"
                                     }`}
