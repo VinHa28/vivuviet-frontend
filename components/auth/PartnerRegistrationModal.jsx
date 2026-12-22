@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { X, Loader2 } from "lucide-react";
 import { registerPartner } from "@/services/authService";
+import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import { tierInfo } from "@/mock/constants";
 import StatusResult from "@/components/ui/StatusResult";
