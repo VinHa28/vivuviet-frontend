@@ -1,11 +1,17 @@
 "use client";
 
 import Image from "next/image";
-import { MapPin, Clock, Users, Eye, Heart, CheckCircle } from "lucide-react";
+import { MapPin, Eye, CheckCircle, RotateCw } from "lucide-react";
 import React, { useState } from "react";
 
 export default function OfferCard({ offer }) {
-  const [isWishlisted, setIsWishlisted] = useState(false);
+  const [flipped, setFlipped] = useState(false);
+
+  // Máy có chuột lật thẻ bằng hover; màn hình cảm ứng thì chạm để lật
+  const handleTap = () => {
+    if (window.matchMedia("(hover: hover)").matches) return;
+    setFlipped((prev) => !prev);
+  };
 
   const formatPrice = (price) => {
     return new Intl.NumberFormat("vi-VN").format(price) + "đ";
@@ -58,16 +64,22 @@ export default function OfferCard({ offer }) {
       : `${formatPrice(offer.priceFrom)} - ${formatPrice(offer.priceTo)}`;
 
   return (
-    <div className="group relative h-110 w-full max-w-90 cursor-pointer perspective-1000">
-      <div className="relative h-full w-full transition-transform duration-700 ease-in-out preserve-3d group-hover:rotate-y-180">
+    <div
+      onClick={handleTap}
+      className="group relative h-110 w-full max-w-90 cursor-pointer perspective-1000"
+    >
+      <div
+        className={`relative h-full w-full transition-transform duration-700 ease-in-out preserve-3d group-hover:rotate-y-180 ${flipped ? "rotate-y-180" : ""}`}
+      >
         {/* ===== MẶT TRƯỚC ===== */}
         <div
-          className="
+          className={`
           absolute inset-0 h-full w-full rounded-2xl overflow-hidden
           border border-gray-200 shadow-xl
           backface-hidden
           group-hover:pointer-events-none
-        "
+          ${flipped ? "pointer-events-none" : ""}
+        `}
         >
           <Image
             src={
@@ -86,6 +98,12 @@ export default function OfferCard({ offer }) {
             style={{ backgroundColor: serviceInfo.bgVar }}
           >
             {serviceInfo.label}
+          </div>
+
+          {/* Gợi ý chạm, chỉ hiện trên thiết bị không có hover */}
+          <div className="absolute top-5 right-5 z-10 hidden [@media(hover:none)]:flex items-center gap-1.5 rounded-full bg-black/50 px-3 py-2 text-xs font-medium text-white">
+            <RotateCw size={14} />
+            Xem giá
           </div>
 
           <div className="absolute bottom-6 left-6 right-6 text-white z-10">
