@@ -28,7 +28,7 @@ export default function VietnamMaps({ activeSlug, setActiveProvince }) {
     <div className="maps relative">
       {tooltip.visible && (
         <div
-          className="fixed bg-black text-white text-xs px-2 py-1 rounded pointer-events-none z-50 "
+          className="fixed bg-black text-white text-xs px-2 py-1 rounded pointer-events-none z-50 pointer-coarse:hidden"
           style={{ left: tooltip.x, top: tooltip.y }}
         >
           {tooltip.name}
@@ -42,6 +42,7 @@ export default function VietnamMaps({ activeSlug, setActiveProvince }) {
         fill="none"
         role="img"
         aria-label="Bản đồ các tỉnh thành Việt Nam"
+        className="w-full max-w-[570px] h-auto mx-auto lg:mx-0"
       >
         {provinces.map((province) => (
           <Province
