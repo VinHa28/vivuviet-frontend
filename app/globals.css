@@ -96,6 +96,15 @@ body {
 }
 /* map */
 
+/* Ô nhập của antd trên màn hình cảm ứng: chữ 16px để iOS không tự phóng to trang */
+@media (max-width: 1023px) and (pointer: coarse) {
+  .ant-input,
+  .ant-input-number-input,
+  .ant-select {
+    font-size: 16px !important;
+  }
+}
+
 /* post */
 .post-content {
   max-width: 700px;

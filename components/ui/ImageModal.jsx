@@ -14,7 +14,7 @@ export default function ImageModal({
       width={800}
     >
       <Image.PreviewGroup>
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
           {currentGallery.map((item, index) => (
             <Image
               key={index}

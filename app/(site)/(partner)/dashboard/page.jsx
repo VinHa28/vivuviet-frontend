@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Alert, Layout, Card, Spin, Tabs, message } from "antd";
+import { Alert, Grid, Layout, Card, Spin, Tabs, message } from "antd";
 import {
   ShoppingOutlined,
   FileTextOutlined,
@@ -41,6 +41,7 @@ export default function DashboardPage() {
   const { user, loading: authLoading, setShowLoginModal } = useAuth();
   const [data, setData] = useState(null);
   const [activeTab, setActiveTab] = useState("1");
+  const isMobile = Grid.useBreakpoint().md === false;
 
   // Chưa đăng nhập -> về trang chủ và mở modal đăng nhập; admin -> trang quản trị
   useEffect(() => {
@@ -117,8 +118,8 @@ export default function DashboardPage() {
   return (
     <Layout style={{ minHeight: "100vh" }}>
       <Content
+        className="p-4! lg:p-8!"
         style={{
-          padding: 32,
           margin: "0",
           background: "#fff",
         }}
@@ -140,11 +141,12 @@ export default function DashboardPage() {
 
         <DashboardStats stats={stats} profile={profile} />
 
-        <Card style={{ width: "100%", marginTop: 32 }}>
+        <Card className="w-full lg:mt-8! [&>.ant-card-body]:p-3! lg:[&>.ant-card-body]:p-6!">
           <Tabs
             activeKey={activeTab}
             onChange={setActiveTab}
             items={tabItems}
+            tabBarGutter={isMobile ? 14 : undefined}
           />
         </Card>
       </Content>

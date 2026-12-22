@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Table, Button, Tag, Input, Select, Modal, Space, message } from "antd";
+import { Table, Button, Grid, Tag, Input, Select, Modal, Space, message } from "antd";
 import { PlusOutlined } from "@ant-design/icons";
 import { Search, Edit, Trash2 } from "lucide-react";
 
@@ -28,6 +28,8 @@ export default function PostsTab() {
 
   const [currentPost, setCurrentPost] = useState(null);
   const [editorOpen, setEditorOpen] = useState(false);
+  const screens = Grid.useBreakpoint();
+  const isMobile = screens.md === false;
 
   const fetchPosts = async () => {
     try {
@@ -85,6 +87,110 @@ export default function PostsTab() {
     return data;
   }, [posts, searchText, statusFilter]);
 
+  const renderBanner = (record) =>
+    record.banner?.image ? (
+      <img
+        src={record.banner.image}
+        className="w-24 rounded"
+        alt={record.banner?.alt}
+      />
+    ) : (
+      <span className="text-gray-400">—</span>
+    );
+
+  const renderStatus = (record) => {
+    const config = {
+      pending: { color: "warning", text: "Chờ duyệt" },
+      approved: { color: "success", text: "Đã duyệt" },
+      rejected: { color: "error", text: "Từ chối" },
+    };
+    return (
+      <div>
+        <Tag color={config[record.status]?.color}>
+          {config[record.status]?.text ?? record.status}
+        </Tag>
+        {record.status === "rejected" && record.rejectionReason && (
+          <div className="text-xs text-red-600 mt-1 max-w-[220px]">
+            Lý do: {record.rejectionReason}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const renderDate = (record) =>
+    record.postedDate
+      ? new Date(record.postedDate).toLocaleDateString("vi-VN")
+      : new Date(record.createdAt).toLocaleDateString("vi-VN");
+
+  const renderGallery = (record) =>
+    record.gallery?.length ? (
+      <button
+        className="text-blue-500 hover:underline"
+        onClick={() => {
+          setCurrentGallery(record.gallery);
+          setIsGalleryOpen(true);
+        }}
+      >
+        {record.gallery.length} ảnh
+      </button>
+    ) : (
+      <span>0</span>
+    );
+
+  const renderActions = (record, size = "small") => (
+    <Space size="small">
+      <Button
+        type="primary"
+        size={size}
+        icon={<Edit size={14} />}
+        onClick={() => {
+          setCurrentPost(record);
+          setEditorOpen(true);
+        }}
+      >
+        Sửa
+      </Button>
+      <Button
+        size={size}
+        danger
+        icon={<Trash2 size={14} />}
+        onClick={() => confirmDelete(record._id)}
+      >
+        Xóa
+      </Button>
+    </Space>
+  );
+
+  // Dưới md: mỗi bài là một thẻ, khỏi phải kéo ngang bảng để tới nút thao tác
+  const mobileColumns = [
+    {
+      key: "card",
+      render: (_, record) => (
+        <div className="space-y-3">
+          <div className="flex items-start gap-3">
+            {record.banner?.image && (
+              <div className="shrink-0">{renderBanner(record)}</div>
+            )}
+            <div className="min-w-0">
+              <div className="font-semibold text-gray-800 wrap-break-word">
+                {record.title || "N/A"}
+              </div>
+              <div className="mt-1 flex gap-3 text-gray-500">
+                {renderDate(record)}
+                {record.gallery?.length > 0 && renderGallery(record)}
+              </div>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {renderStatus(record)}
+            <div className="ms-auto">{renderActions(record, "middle")}</div>
+          </div>
+        </div>
+      ),
+    },
+  ];
+
   const columns = [
     {
       title: "Tiêu đề",
@@ -95,96 +201,11 @@ export default function PostsTab() {
         </div>
       ),
     },
-    {
-      title: "Banner",
-      key: "banner",
-      render: (_, record) =>
-        record.banner?.image ? (
-          <img
-            src={record.banner.image}
-            className="w-24 rounded"
-            alt={record.banner?.alt}
-          />
-        ) : (
-          <span className="text-gray-400">—</span>
-        ),
-    },
-    {
-      title: "Trạng thái",
-      key: "status",
-      render: (_, record) => {
-        const config = {
-          pending: { color: "warning", text: "Chờ duyệt" },
-          approved: { color: "success", text: "Đã duyệt" },
-          rejected: { color: "error", text: "Từ chối" },
-        };
-        return (
-          <div>
-            <Tag color={config[record.status]?.color}>
-              {config[record.status]?.text ?? record.status}
-            </Tag>
-            {record.status === "rejected" && record.rejectionReason && (
-              <div className="text-xs text-red-600 mt-1 max-w-[220px]">
-                Lý do: {record.rejectionReason}
-              </div>
-            )}
-          </div>
-        );
-      },
-    },
-    {
-      title: "Ngày viết",
-      key: "postedDate",
-      render: (_, record) =>
-        record.postedDate
-          ? new Date(record.postedDate).toLocaleDateString("vi-VN")
-          : new Date(record.createdAt).toLocaleDateString("vi-VN"),
-    },
-    {
-      title: "Thư viện",
-      key: "gallery",
-      render: (_, record) =>
-        record.gallery?.length ? (
-          <button
-            className="text-blue-500 hover:underline"
-            onClick={() => {
-              setCurrentGallery(record.gallery);
-              setIsGalleryOpen(true);
-            }}
-          >
-            {record.gallery.length} ảnh
-          </button>
-        ) : (
-          <span>0</span>
-        ),
-    },
-    {
-      title: "Hành động",
-      key: "action",
-      render: (_, record) => (
-        <Space size="small">
-          <Button
-            type="primary"
-            size="small"
-            icon={<Edit size={14} />}
-            onClick={() => {
-              setCurrentPost(record);
-              setEditorOpen(true);
-            }}
-          >
-            Sửa
-          </Button>
-          <Button
-            size="small"
-            danger
-            icon={<Trash2 size={14} />}
-            onClick={() => confirmDelete(record._id)}
-          >
-            Xóa
-          </Button>
-        </Space>
-      ),
-    },
+    { title: "Banner", key: "banner", render: (_, record) => renderBanner(record) },
+    { title: "Trạng thái", key: "status", render: (_, record) => renderStatus(record) },
+    { title: "Ngày viết", key: "postedDate", render: (_, record) => renderDate(record) },
+    { title: "Thư viện", key: "gallery", render: (_, record) => renderGallery(record) },
+    { title: "Hành động", key: "action", render: (_, record) => renderActions(record) },
   ];
 
   return (
@@ -205,29 +226,34 @@ export default function PostsTab() {
       </div>
 
       {/* Search + Filter */}
-      <div className="flex gap-3 mb-4">
-        <Input
-          placeholder="Tìm kiếm bài viết..."
-          prefix={<Search size={16} />}
-          onChange={(e) => setSearchText(e.target.value)}
-          allowClear
-          style={{ width: 280 }}
-        />
-        <Select
-          value={statusFilter}
-          onChange={setStatusFilter}
-          style={{ width: 180 }}
-        >
-          <Option value="all">Tất cả trạng thái</Option>
-          <Option value="pending">Chờ duyệt</Option>
-          <Option value="approved">Đã duyệt</Option>
-          <Option value="rejected">Từ chối</Option>
-        </Select>
+      <div className="flex flex-col sm:flex-row gap-3 mb-4">
+        <div className="w-full sm:w-70">
+          <Input
+            placeholder="Tìm kiếm bài viết..."
+            prefix={<Search size={16} />}
+            onChange={(e) => setSearchText(e.target.value)}
+            allowClear
+          />
+        </div>
+        <div className="w-full sm:w-45">
+          <Select
+            value={statusFilter}
+            onChange={setStatusFilter}
+            style={{ width: "100%" }}
+          >
+            <Option value="all">Tất cả trạng thái</Option>
+            <Option value="pending">Chờ duyệt</Option>
+            <Option value="approved">Đã duyệt</Option>
+            <Option value="rejected">Từ chối</Option>
+          </Select>
+        </div>
       </div>
 
       {/* Table */}
       <Table
-        columns={columns}
+        columns={isMobile ? mobileColumns : columns}
+        showHeader={!isMobile}
+        scroll={screens.lg || isMobile ? undefined : { x: 760 }}
         dataSource={filteredPosts}
         rowKey="_id"
         loading={loading}

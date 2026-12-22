@@ -66,8 +66,8 @@ export default function ProfileTab({ profile, onUpdated }) {
 
   return (
     <Form layout="vertical" form={form} initialValues={profile} onFinish={handleSave}>
-      <Card>
-        <Row gutter={32} align="middle">
+      <Card className="[&>.ant-card-body]:p-4! lg:[&>.ant-card-body]:p-6!">
+        <Row gutter={[32, 24]} align="middle">
           <Col
             xs={24}
             md={6}
@@ -90,7 +90,7 @@ export default function ProfileTab({ profile, onUpdated }) {
 
           <Col xs={24} md={18}>
             <Row gutter={16}>
-              <Col span={12}>
+              <Col xs={24} sm={12}>
                 <Form.Item
                   label="Tên doanh nghiệp"
                   name="businessName"
@@ -103,7 +103,7 @@ export default function ProfileTab({ profile, onUpdated }) {
                 </Form.Item>
               </Col>
 
-              <Col span={12}>
+              <Col xs={24} sm={12}>
                 <Form.Item
                   label="Số điện thoại"
                   name="phone"
@@ -115,13 +115,13 @@ export default function ProfileTab({ profile, onUpdated }) {
                 </Form.Item>
               </Col>
 
-              <Col span={12}>
+              <Col xs={24} sm={12}>
                 <Form.Item label="Website" name="website" rules={[{ type: "url", message: "URL không hợp lệ" }]}>
                   <Input prefix={<GlobalOutlined />} placeholder="https://..." />
                 </Form.Item>
               </Col>
 
-              <Col span={12}>
+              <Col xs={24} sm={12}>
                 <Form.Item label="Fanpage" name="fanpage" rules={[{ type: "url", message: "URL không hợp lệ" }]}>
                   <Input prefix={<FacebookOutlined />} placeholder="https://facebook.com/..." />
                 </Form.Item>
@@ -134,7 +134,7 @@ export default function ProfileTab({ profile, onUpdated }) {
               </Col>
             </Row>
 
-            <Button type="primary" htmlType="submit" loading={saving}>
+            <Button type="primary" htmlType="submit" loading={saving} className="w-full sm:w-auto">
               Lưu thay đổi
             </Button>
           </Col>

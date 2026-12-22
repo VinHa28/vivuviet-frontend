@@ -210,9 +210,9 @@ export default function TextEditorModal({
         </Button>,
       ]}
     >
-      <div className="flex gap-6 h-[75vh]">
+      <div className="flex flex-col lg:flex-row gap-6 lg:h-[75vh]">
         {/* Cấu hình bên trái */}
-        <div className="w-1/3 overflow-y-auto pr-2">
+        <div className="lg:w-1/3 lg:overflow-y-auto lg:pr-2">
           <Form form={form} layout="vertical">
             <Form.Item
               name="title"
@@ -292,7 +292,7 @@ export default function TextEditorModal({
                       onClick={() =>
                         setImageList(imageList.filter((i) => i.id !== img.id))
                       }
-                      className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                      className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100 [@media(hover:none)]:p-1.5 transition-opacity"
                     >
                       <Trash2 size={12} />
                     </button>
@@ -304,7 +304,7 @@ export default function TextEditorModal({
         </div>
 
         {/* Soạn thảo bên phải */}
-        <div className="w-2/3 flex flex-col">
+        <div className="h-[75dvh] lg:h-auto lg:w-2/3 min-w-0 flex flex-col">
           <div className="flex justify-between items-center mb-2">
             <label className="font-semibold">Nội dung bài viết</label>
             <Button
@@ -315,7 +315,7 @@ export default function TextEditorModal({
               {previewMode ? "Quay lại chỉnh sửa" : "Xem trước hiển thị"}
             </Button>
           </div>
-          <Card className="flex-1 overflow-hidden shadow-inner">
+          <Card className="flex-1 overflow-hidden shadow-inner [&>.ant-card-body]:p-2! lg:[&>.ant-card-body]:p-6!">
             {previewMode ? (
               <div
                 dangerouslySetInnerHTML={{ __html: content }}

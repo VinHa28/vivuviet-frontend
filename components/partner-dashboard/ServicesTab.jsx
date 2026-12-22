@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 // Thêm Popconfirm để xác nhận trước khi xóa
-import { Table, Button, Input, Form, message, Tag, Popconfirm } from "antd";
+import { Table, Button, Input, Form, Grid, message, Tag, Popconfirm } from "antd";
 import {
   PlusOutlined,
   SearchOutlined,
@@ -26,6 +26,8 @@ export default function ServicesTab({}) {
   const [editingService, setEditingService] = useState(null);
 
   const [form] = Form.useForm();
+  const screens = Grid.useBreakpoint();
+  const isMobile = screens.md === false;
 
   // Fetch Services
   const fetchServices = useCallback(async () => {
@@ -126,13 +128,107 @@ export default function ServicesTab({}) {
     }
   };
 
+  // Lọc theo ô tìm kiếm, gắn vào cột đầu của cả bảng và danh sách thẻ
+  const nameFilter = {
+    filteredValue: [searchText],
+    onFilter: (value, record) =>
+      record.name.toLowerCase().includes(value.toLowerCase()),
+  };
+
+  const renderLocation = (record) =>
+    record.province ? (
+      <>
+        {record.province.name}
+        {record.destination && <div className="text-xs text-gray-500">{record.destination.name}</div>}
+      </>
+    ) : (
+      "N/A"
+    );
+
+  const renderPriceRange = (record) => (
+    <span>
+      {record.priceFrom?.toLocaleString()} -{" "}
+      {record.priceTo?.toLocaleString()}
+    </span>
+  );
+
+  const renderViews = (views) => (
+    <span>
+      <EyeOutlined style={{ marginRight: 4 }} />
+      {views || 0}
+    </span>
+  );
+
+  const renderStatus = (record) => {
+    const config = {
+      approved: { color: "green", text: "Đã duyệt" },
+      pending: { color: "gold", text: "Chờ duyệt" },
+      rejected: { color: "red", text: "Từ chối" },
+    };
+    const item = config[record.status] || { color: "blue", text: record.status };
+    return (
+      <div>
+        <Tag color={item.color}>{item.text}</Tag>
+        {record.status === "rejected" && record.rejectionReason && (
+          <div className="text-xs text-red-600 mt-1 max-w-[220px]">
+            Lý do: {record.rejectionReason}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const renderActions = (record) => (
+    <div style={{ display: "flex", gap: "8px" }}>
+      <Button type="link" onClick={() => handleEdit(record)}>
+        Chi tiết
+      </Button>
+
+      <Popconfirm
+        title="Xóa dịch vụ"
+        description="Bạn có chắc chắn muốn xóa dịch vụ này không?"
+        onConfirm={() => handleDelete(record._id)}
+        okText="Có"
+        cancelText="Không"
+        okButtonProps={{ danger: true, loading: loading }}
+      >
+        <Button type="link" danger icon={<DeleteOutlined />}>
+          Xóa
+        </Button>
+      </Popconfirm>
+    </div>
+  );
+
+  // Dưới md: mỗi dịch vụ là một thẻ, khỏi phải kéo ngang bảng để tới nút thao tác
+  const mobileColumns = [
+    {
+      key: "card",
+      ...nameFilter,
+      render: (_, record) => (
+        <div className="space-y-2">
+          <div className="flex items-start justify-between gap-2">
+            <span className="font-semibold min-w-0 wrap-break-word">{record.name}</span>
+            <Tag color="blue" className="shrink-0 me-0!">{record.type}</Tag>
+          </div>
+          <div className="text-gray-600">{renderPriceRange(record)} VND</div>
+          <div className="flex items-start justify-between gap-2 text-gray-600">
+            <div>{renderLocation(record)}</div>
+            {renderViews(record.views)}
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {renderStatus(record)}
+            <div className="ms-auto -me-4">{renderActions(record)}</div>
+          </div>
+        </div>
+      ),
+    },
+  ];
+
   const columns = [
     {
       title: "Tên dịch vụ",
       dataIndex: "name",
-      filteredValue: [searchText],
-      onFilter: (value, record) =>
-        record.name.toLowerCase().includes(value.toLowerCase()),
+      ...nameFilter,
     },
     {
       title: "Loại",
@@ -147,102 +243,43 @@ export default function ServicesTab({}) {
     {
       title: "Địa điểm",
       key: "location",
-      render: (_, record) =>
-        record.province ? (
-          <>
-            {record.province.name}
-            {record.destination && <div className="text-xs text-gray-500">{record.destination.name}</div>}
-          </>
-        ) : (
-          "N/A"
-        ),
+      render: (_, record) => renderLocation(record),
     },
     {
       title: "Giá (VND)",
       key: "price",
-      render: (_, record) => (
-        <span>
-          {record.priceFrom?.toLocaleString()} -{" "}
-          {record.priceTo?.toLocaleString()}
-        </span>
-      ),
+      render: (_, record) => renderPriceRange(record),
     },
     {
       title: "Lượt xem",
       dataIndex: "views",
       key: "views",
       sorter: (a, b) => a.views - b.views,
-      render: (views) => (
-        <span>
-          <EyeOutlined style={{ marginRight: 4 }} />
-          {views || 0}
-        </span>
-      ),
+      render: renderViews,
     },
     {
       title: "Trạng thái",
       dataIndex: "status",
       key: "status",
-      render: (status, record) => {
-        const config = {
-          approved: { color: "green", text: "Đã duyệt" },
-          pending: { color: "gold", text: "Chờ duyệt" },
-          rejected: { color: "red", text: "Từ chối" },
-        };
-        const item = config[status] || { color: "blue", text: status };
-        return (
-          <div>
-            <Tag color={item.color}>{item.text}</Tag>
-            {status === "rejected" && record.rejectionReason && (
-              <div className="text-xs text-red-600 mt-1 max-w-[220px]">
-                Lý do: {record.rejectionReason}
-              </div>
-            )}
-          </div>
-        );
-      },
+      render: (_, record) => renderStatus(record),
     },
     {
       title: "Thao tác",
       key: "action",
-      render: (_, record) => (
-        <div style={{ display: "flex", gap: "8px" }}>
-          <Button type="link" onClick={() => handleEdit(record)}>
-            Chi tiết
-          </Button>
-
-          <Popconfirm
-            title="Xóa dịch vụ"
-            description="Bạn có chắc chắn muốn xóa dịch vụ này không?"
-            onConfirm={() => handleDelete(record._id)}
-            okText="Có"
-            cancelText="Không"
-            okButtonProps={{ danger: true, loading: loading }}
-          >
-            <Button type="link" danger icon={<DeleteOutlined />}>
-              Xóa
-            </Button>
-          </Popconfirm>
-        </div>
-      ),
+      render: (_, record) => renderActions(record),
     },
   ];
 
   return (
     <div>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          marginBottom: 16,
-        }}
-      >
-        <Input
-          prefix={<SearchOutlined />}
-          placeholder="Tìm dịch vụ"
-          style={{ width: 300 }}
-          onChange={(e) => setSearchText(e.target.value)}
-        />
+      <div className="flex flex-col-reverse sm:flex-row sm:justify-between gap-3 mb-4">
+        <div className="w-full sm:w-75">
+          <Input
+            prefix={<SearchOutlined />}
+            placeholder="Tìm dịch vụ"
+            onChange={(e) => setSearchText(e.target.value)}
+          />
+        </div>
 
         <Button type="primary" icon={<PlusOutlined />} onClick={handleCreate}>
           Tạo dịch vụ
@@ -250,7 +287,9 @@ export default function ServicesTab({}) {
       </div>
 
       <Table
-        columns={columns}
+        columns={isMobile ? mobileColumns : columns}
+        showHeader={!isMobile}
+        scroll={screens.lg || isMobile ? undefined : { x: 960 }}
         dataSource={services}
         rowKey="_id"
         loading={loading}
