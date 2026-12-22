@@ -6,6 +6,9 @@ import {
   ArrowUpOutlined,
 } from "@ant-design/icons";
 
+const CARD_CLASS =
+  "h-full [&>.ant-card-body]:p-3! sm:[&>.ant-card-body]:p-6!";
+
 export default function DashboardStats({ stats, profile }) {
   const tier = profile?.partnerTier;
 
@@ -22,9 +25,9 @@ export default function DashboardStats({ stats, profile }) {
   };
 
   return (
-    <Row gutter={[16, 16]} style={{ marginBottom: 32 }}>
-      <Col xs={24} sm={12} lg={6}>
-        <Card>
+    <Row gutter={[{ xs: 12, sm: 16 }, { xs: 12, sm: 16 }]} className="mb-4! lg:mb-8!">
+      <Col xs={12} lg={6}>
+        <Card className={CARD_CLASS}>
           <Statistic
             title="Dịch vụ"
             value={stats.totalServices}
@@ -33,8 +36,8 @@ export default function DashboardStats({ stats, profile }) {
         </Card>
       </Col>
 
-      <Col xs={24} sm={12} lg={6}>
-        <Card>
+      <Col xs={12} lg={6}>
+        <Card className={CARD_CLASS}>
           <Statistic
             title="Bài viết"
             value={stats.totalPosts}
@@ -43,8 +46,8 @@ export default function DashboardStats({ stats, profile }) {
         </Card>
       </Col>
 
-      <Col xs={24} sm={12} lg={6}>
-        <Card>
+      <Col xs={12} lg={6}>
+        <Card className={CARD_CLASS}>
           <Statistic
             title="Tổng lượt xem"
             value={stats.totalViews}
@@ -53,14 +56,14 @@ export default function DashboardStats({ stats, profile }) {
         </Card>
       </Col>
 
-      <Col xs={24} sm={12} lg={6}>
-        <Card style={{ height: "100%" }}>
+      <Col xs={12} lg={6}>
+        <Card className={CARD_CLASS}>
           <div className="flex flex-col gap-3">
             <span className="ant-statistic-title">Gói hiện tại</span>
 
             <Tag
               color={tierColor[tier]}
-              style={{ width: "fit-content", fontSize: 16 }}
+              className="w-fit max-w-full whitespace-normal! text-[13px]! sm:text-[16px]!"
             >
               {tierLabel[tier]}
             </Tag>
