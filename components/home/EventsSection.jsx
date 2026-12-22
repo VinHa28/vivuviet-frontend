@@ -1,8 +1,9 @@
 "use client";
 
 import Image from "next/image";
+import clsx from "clsx";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import Button from "@/components/ui/Button";
 import eventService from "@/services/eventService";
 
@@ -23,10 +24,11 @@ const months = [
 
 const EventsSection = () => {
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth());
-  const [currentIndex, setCurrentIndex] = useState(0);
   const [allEvents, setAllEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const stripRef = useRef(null);
+  const timelineRef = useRef(null);
 
   useEffect(() => {
     const fetchEvents = async () => {
@@ -60,17 +62,26 @@ const EventsSection = () => {
     });
   }, [selectedMonth, allEvents]);
 
-  const displayEvents = filteredEvents.slice(currentIndex, currentIndex + 3);
+  // Dải tháng cuộn ngang trên mobile: đưa tháng đang chọn vào giữa.
+  // Dùng scrollBy thay vì scrollIntoView để không kéo cả trang xuống.
+  useEffect(() => {
+    const timeline = timelineRef.current;
+    const month = timeline?.querySelector("[data-selected=true]");
+    if (!month) return;
+    const offset =
+      month.getBoundingClientRect().left - timeline.getBoundingClientRect().left;
+    timeline.scrollBy({
+      left: offset - (timeline.clientWidth - month.clientWidth) / 2,
+      behavior: "smooth",
+    });
+  }, [selectedMonth]);
 
-  const handleNext = () => {
-    if (currentIndex + 3 < filteredEvents.length) {
-      setCurrentIndex((prev) => prev + 1);
-    }
-  };
-
-  const handlePrev = () => {
-    if (currentIndex > 0) {
-      setCurrentIndex((prev) => prev - 1);
+  // Mỗi lần bấm cuộn đúng một thẻ
+  const scrollEvents = (direction) => {
+    const strip = stripRef.current;
+    const cardWidth = strip?.firstElementChild?.getBoundingClientRect().width;
+    if (cardWidth) {
+      strip.scrollBy({ left: direction * cardWidth, behavior: "smooth" });
     }
   };
 
@@ -82,11 +93,19 @@ const EventsSection = () => {
     return `${f(startDate)} - ${f(endDate)}`;
   };
 
-  const getGridColsClass = () => {
-    if (displayEvents.length === 1) return "grid-cols-1";
-    if (displayEvents.length === 2) return "grid-cols-2";
-    return "grid-cols-3";
-  };
+  // Số thẻ trên một khung nhìn: 1 (mobile), 2 (md), 3 (lg); ít sự kiện hơn thì thẻ giãn ra
+  const count = filteredEvents.length;
+  const cardWidthClass = clsx(
+    "basis-full",
+    count >= 2 && "md:basis-1/2",
+    count >= 3 && "lg:basis-1/3",
+  );
+  // Ẩn nút khi mọi thẻ đã nằm gọn trong khung nhìn
+  const arrowClass = clsx(
+    "absolute top-1/2 -translate-y-1/2 z-10 p-2 bg-black/40 text-white rounded-full hover:bg-black/70 cursor-pointer",
+    count === 2 && "md:hidden",
+    count === 3 && "lg:hidden",
+  );
 
   return (
     <section className="mt-10 w-full overflow-hidden font-sans">
@@ -94,7 +113,7 @@ const EventsSection = () => {
         size="md"
         isButton={false}
         hoverable={false}
-        className="mb-[32px]"
+        className="mb-6 lg:mb-[32px] mx-4 xl:mx-0"
       >
         Sự kiện nổi bật
       </Button>
@@ -121,17 +140,20 @@ const EventsSection = () => {
           </div>
         ) : filteredEvents.length > 0 ? (
           <div
-            className={`grid ${getGridColsClass()}  transition-all duration-500`}
+            key={selectedMonth}
+            ref={stripRef}
+            className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar"
           >
-            {displayEvents.map((event) => (
+            {filteredEvents.map((event) => (
               <div
                 key={event._id || event.id}
-                className="relative h-[400px] overflow-hidden group/item animate-fadeIn"
+                className={`relative h-[400px] shrink-0 snap-start overflow-hidden group/item animate-fadeIn ${cardWidthClass}`}
               >
                 <Image
                   src={event.image}
                   alt={event.title}
                   fill
+                  sizes={`(max-width: 767px) 100vw, (max-width: 1023px) ${count > 1 ? 50 : 100}vw, ${Math.round(1170 / Math.min(count, 3))}px`}
                   className="object-cover transition-transform duration-700 group-hover/item:scale-110"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/20" />
@@ -158,17 +180,21 @@ const EventsSection = () => {
           </div>
         )}
 
-        {!loading && !error && filteredEvents.length > 3 && (
+        {!loading && !error && count > 1 && (
           <>
             <button
-              onClick={handlePrev}
-              className="absolute left-4 top-1/2 -translate-y-1/2 z-10 p-2 bg-black/40 text-white rounded-full hover:bg-black/70"
+              type="button"
+              onClick={() => scrollEvents(-1)}
+              aria-label="Sự kiện trước"
+              className={`${arrowClass} left-4`}
             >
               <ChevronLeft size={30} />
             </button>
             <button
-              onClick={handleNext}
-              className="absolute right-4 top-1/2 -translate-y-1/2 z-10 p-2 bg-black/40 text-white rounded-full hover:bg-black/70"
+              type="button"
+              onClick={() => scrollEvents(1)}
+              aria-label="Sự kiện tiếp theo"
+              className={`${arrowClass} right-4`}
             >
               <ChevronRight size={30} />
             </button>
@@ -184,39 +210,42 @@ const EventsSection = () => {
           backgroundRepeat: "repeat",
         }}
       >
-        <div className="relative max-w-6xl mx-auto">
-          <div className="absolute top-[14px] left-0 right-0 h-[2px] bg-[#f1c40f]/30 z-0" />
-          <div className="relative z-10 flex justify-between items-center">
-            {months.map((month, idx) => {
-              const isSelected = idx === selectedMonth;
-              return (
-                <div
-                  key={idx}
-                  className="flex flex-col items-center gap-4 cursor-pointer min-w-[50px]"
-                  onClick={() => {
-                    setSelectedMonth(idx);
-                    setCurrentIndex(0);
-                  }}
-                >
+        <div
+          ref={timelineRef}
+          className="max-w-6xl mx-auto overflow-x-auto no-scrollbar py-3 -my-3"
+        >
+          <div className="relative min-w-[640px]">
+            <div className="absolute top-[14px] left-0 right-0 h-[2px] bg-[#f1c40f]/30 z-0" />
+            <div className="relative z-10 flex justify-between items-center">
+              {months.map((month, idx) => {
+                const isSelected = idx === selectedMonth;
+                return (
                   <div
-                    className={`w-4 h-4 rounded-full border-[3px] border-[#f1c40f] transition-all ${
-                      isSelected
-                        ? "bg-white scale-125 shadow-[0_0_10px_#fff]"
-                        : "bg-transparent"
-                    }`}
-                  />
-                  <div
-                    className={`px-3 py-1 rounded-sm text-[11px] font-bold transition-all ${
-                      isSelected
-                        ? "bg-white text-[#a31d1d] scale-110 shadow-lg"
-                        : "bg-[#f1c40f] text-[#a31d1d] hover:bg-yellow-400"
-                    }`}
+                    key={idx}
+                    data-selected={isSelected}
+                    className="flex flex-col items-center gap-4 cursor-pointer min-w-[50px]"
+                    onClick={() => setSelectedMonth(idx)}
                   >
-                    {month}
+                    <div
+                      className={`w-4 h-4 rounded-full border-[3px] border-[#f1c40f] transition-all ${
+                        isSelected
+                          ? "bg-white scale-125 shadow-[0_0_10px_#fff]"
+                          : "bg-transparent"
+                      }`}
+                    />
+                    <div
+                      className={`px-3 py-1 rounded-sm text-[11px] font-bold transition-all ${
+                        isSelected
+                          ? "bg-white text-[#a31d1d] scale-110 shadow-lg"
+                          : "bg-[#f1c40f] text-[#a31d1d] hover:bg-yellow-400"
+                      }`}
+                    >
+                      {month}
+                    </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>

@@ -24,6 +24,15 @@ body {
   overflow-x: hidden;
 }
 
+/* Ẩn thanh cuộn cho các dải cuộn ngang */
+@utility no-scrollbar {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* Card Flip Animation */
 .rotate-y-180 {
   transform: rotateY(180deg);
