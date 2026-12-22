@@ -191,9 +191,9 @@ export default function OffersSection({ initialFilters = null }) {
       <div className="flex gap-7.5">
         {/* Sidebar Filters */}
         <OfferFilters
+          filters={filters}
           onFilterChange={handleFilterChange}
           provinces={provinces}
-          initialFilters={initialFilters}
         />
 
         {/* Main Content Area */}

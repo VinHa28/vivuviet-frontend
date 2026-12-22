@@ -1,14 +1,11 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { Search, MapPin, X } from "lucide-react";
+import React, { useState } from "react";
+import { Search, X } from "lucide-react";
 import Image from "next/image";
 
-export default function OfferFilters({
-  onFilterChange,
-  provinces,
-  initialFilters = null,
-}) {
+// Bộ lọc đang chọn nằm ở OffersSection, component này chỉ hiển thị và báo thay đổi
+export default function OfferFilters({ filters, onFilterChange, provinces }) {
   // Add icon paths so the service buttons match the tab titles in ServiceSection
   const serviceTypes = [
     { value: "all", label: "Tất cả", icon: "/icons/tower.svg" },
@@ -37,22 +34,13 @@ export default function OfferFilters({
     { value: "over-3m", label: "Trên 3M", min: 3000000, max: 999999999 },
   ];
 
-  // Initialize state from initialFilters if provided
-  const [selectedProvince, setSelectedProvince] = useState(
-    initialFilters?.province || "All",
-  );
-  const [selectedType, setSelectedType] = useState(
-    initialFilters?.type || "all",
-  );
-  const [selectedPriceRange, setSelectedPriceRange] = useState(
-    initialFilters?.priceRange || "all",
-  );
+  const {
+    province: selectedProvince,
+    type: selectedType,
+    priceRange: selectedPriceRange,
+  } = filters;
   const [searchTerm, setSearchTerm] = useState("");
   const [filteredProvinces, setFilteredProvinces] = useState(provinces);
-
-  // Note: component state is initialized from `initialFilters` via useState above.
-  // If `initialFilters` needs to dynamically update the controls later, we can
-  // re-introduce a controlled sync effect that compares previous values first.
 
   const handleSearchChange = (value) => {
     setSearchTerm(value);
@@ -68,40 +56,24 @@ export default function OfferFilters({
   };
 
   const handleProvinceSelect = (province) => {
-    setSelectedProvince(province);
-    updateFilters({ province });
+    onFilterChange({ province });
   };
 
   const handleTypeChange = (type) => {
-    setSelectedType(type);
-    updateFilters({ type });
+    onFilterChange({ type });
   };
 
   const handlePriceRangeChange = (range) => {
-    setSelectedPriceRange(range);
     const selectedRange = priceRanges.find((r) => r.value === range);
-    updateFilters({
+    onFilterChange({
       priceRange: range,
       minPrice: selectedRange?.min || 0,
       maxPrice: selectedRange?.max || 999999999,
     });
   };
 
-  const updateFilters = (newFilter) => {
-    const filters = {
-      province: selectedProvince,
-      type: selectedType,
-      priceRange: selectedPriceRange,
-      ...newFilter,
-    };
-    onFilterChange(filters);
-  };
-
   const handleReset = () => {
-    setSelectedProvince("All");
-    setSelectedType("all");
-    setSelectedPriceRange("all");
-    setSearchTerm("");
+    handleSearchChange("");
     onFilterChange({
       province: "All",
       type: "all",
