@@ -21,16 +21,16 @@ export default async function Destinations() {
   ]);
 
   return (
-    <div className="pt-28 pb-16">
-      <h1 className="text-center text-4xl md:text-5xl font-bold text-primary font-primary px-4">
+    <div className="pt-10 lg:pt-28 pb-10 lg:pb-16">
+      <h1 className="text-center text-3xl md:text-5xl font-bold text-primary font-primary px-4">
         Điểm đến du lịch Việt Nam
       </h1>
 
       <DestinationCards destinations={destinations || []} title="Điểm đến nổi bật" showProvince />
 
       {provinces?.length > 0 && (
-        <section className="max-w-[1170px] mx-auto px-4 py-12">
-          <h2 className="text-3xl md:text-4xl font-bold text-secondary mb-8 uppercase text-center tracking-widest font-primary">
+        <section className="max-w-[1170px] mx-auto px-4 py-8 lg:py-12">
+          <h2 className="text-2xl md:text-4xl font-bold text-secondary mb-6 lg:mb-8 uppercase text-center tracking-wide lg:tracking-widest font-primary">
             Theo tỉnh thành
           </h2>
           <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
@@ -38,11 +38,11 @@ export default async function Destinations() {
               <li key={p._id}>
                 <Link
                   href={`/destinations/${p.code}`}
-                  className="flex items-center justify-between rounded-lg border border-gray-200 px-4 py-3 hover:border-primary hover:text-primary transition-colors"
+                  className="flex items-center justify-between gap-2 h-full rounded-lg border border-gray-200 px-3 lg:px-4 py-3 hover:border-primary hover:text-primary transition-colors"
                 >
                   <span className="font-medium">{p.name}</span>
                   {p.destinationCount > 0 && (
-                    <span className="text-xs text-gray-500">{p.destinationCount} điểm đến</span>
+                    <span className="text-xs text-gray-500 shrink-0">{p.destinationCount} điểm đến</span>
                   )}
                 </Link>
               </li>

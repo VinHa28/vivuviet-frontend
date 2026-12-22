@@ -7,14 +7,14 @@ export default function DestinationCards({ destinations = [], title, showProvinc
   if (!destinations.length) return null;
 
   return (
-    <section className="max-w-[1170px] mx-auto px-4 py-12">
+    <section className="max-w-[1170px] mx-auto px-4 py-8 lg:py-12">
       {title && (
-        <h2 className="text-3xl md:text-4xl font-bold text-secondary mb-8 uppercase text-center tracking-widest font-primary">
+        <h2 className="text-2xl md:text-4xl font-bold text-secondary mb-6 lg:mb-8 uppercase text-center text-balance tracking-wide lg:tracking-widest font-primary">
           {title}
         </h2>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
         {destinations.map((d) => (
           <Link
             key={d._id}

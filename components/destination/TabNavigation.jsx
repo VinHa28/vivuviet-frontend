@@ -4,7 +4,7 @@ export default function TabNavigation({ posts, currentPost, onTabChange }) {
   return (
     <div className="w-full bg-white border-b border-gray-200">
       <div className="max-w-[1170px] mx-auto px-4">
-        <div className="flex gap-8 md:gap-12 overflow-x-auto no-scrollbar">
+        <div className="flex gap-4 md:gap-8 lg:gap-12 overflow-x-auto no-scrollbar">
           {posts.map((post) => {
             const isActive = post.id == currentPost.id;
             return (

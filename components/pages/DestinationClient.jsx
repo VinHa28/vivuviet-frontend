@@ -39,7 +39,7 @@ export default function DestinationClient({ destination }) {
       </nav>
 
       {destination.shortDescription && (
-        <p className="max-w-3xl mx-auto px-4 pt-6 text-center text-lg text-gray-600">
+        <p className="max-w-3xl mx-auto px-4 pt-6 text-center text-base lg:text-lg text-gray-600">
           {destination.shortDescription}
         </p>
       )}
@@ -48,11 +48,11 @@ export default function DestinationClient({ destination }) {
       {!hasPosts && <Gallery images={gallery} />}
 
       {destination.services?.length > 0 && (
-        <section className="max-w-[1170px] mx-auto px-4 py-12">
-          <h2 className="text-3xl md:text-4xl font-bold text-secondary mb-8 uppercase text-center tracking-widest font-primary">
+        <section className="max-w-[1170px] mx-auto px-4 py-8 lg:py-12">
+          <h2 className="text-2xl md:text-4xl font-bold text-secondary mb-6 lg:mb-8 uppercase text-center text-balance tracking-wide lg:tracking-widest font-primary">
             Dịch vụ tại {destination.name}
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 justify-items-center">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 justify-items-center">
             {destination.services.map((service) => (
               <OfferCard key={service._id} offer={service} />
             ))}
