@@ -6,7 +6,7 @@ export default function Logo() {
     <div className="">
       <Link
         href="/"
-        className="text-primary text-[50px] font-script-1 leading-none"
+        className="text-primary text-[38px] lg:text-[50px] font-script-1 leading-none"
       >
         VivuViet
       </Link>
