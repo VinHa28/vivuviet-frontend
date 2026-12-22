@@ -111,6 +111,7 @@ export default function ServiceModal({
             style={{
               marginBottom: 20,
               display: "flex",
+              flexWrap: "wrap",
               alignItems: "center",
               gap: 10,
             }}
@@ -126,7 +127,7 @@ export default function ServiceModal({
         <LocationFields />
 
         <Row gutter={20}>
-          <Col span={12}>
+          <Col xs={24} sm={12}>
             <Form.Item
               label="Tên dịch vụ"
               name="name"
@@ -136,7 +137,7 @@ export default function ServiceModal({
             </Form.Item>
           </Col>
 
-          <Col span={12}>
+          <Col xs={24} sm={12}>
             <Form.Item label="Loại" name="type" rules={[{ required: true }]}>
               <Select>
                 <Option value="tour">Tour</Option>
@@ -150,7 +151,7 @@ export default function ServiceModal({
             </Form.Item>
           </Col>
 
-          <Col span={12}>
+          <Col xs={24} sm={12}>
             <Form.Item
               label="Hình ảnh đại diện"
               name="image"
@@ -213,13 +214,13 @@ export default function ServiceModal({
             </Form.Item>
           </Col>
 
-          <Col span={12}>
+          <Col xs={24} sm={12}>
             <Form.Item label="SĐT liên hệ" name="contactPhone">
               <Input prefix={<PhoneOutlined />} placeholder="090..." />
             </Form.Item>
           </Col>
 
-          <Col span={12}>
+          <Col xs={24} sm={12}>
             <Form.Item label="Địa chỉ" name="address">
               <Input
                 prefix={<EnvironmentOutlined />}
