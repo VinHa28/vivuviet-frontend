@@ -22,7 +22,7 @@ function StatCard({ title, value, sub, href, icon, tone }) {
   return (
     <Link
       href={href}
-      className="block bg-white p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow"
+      className="block bg-white p-4 lg:p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow"
     >
       <div className="flex justify-between items-start">
         <div>
@@ -104,7 +104,7 @@ export default function AdminDashboardPage() {
     <>
       <PageHeader title="Tổng quan" description="Tình hình hệ thống VivuViet" />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 mb-10">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 lg:gap-6 mb-6 lg:mb-10">
         <StatCard
           title="Đối tác đang hoạt động"
           value={stats.users.total}
@@ -140,7 +140,7 @@ export default function AdminDashboardPage() {
       </div>
 
       <section className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-        <div className="p-6 border-b border-gray-50 flex justify-between items-center">
+        <div className="p-4 lg:p-6 border-b border-gray-50 flex flex-wrap gap-x-4 gap-y-1 justify-between items-center">
           <h2 className="font-bold text-lg m-0">Đối tác chờ duyệt</h2>
           <Link href="/admin/partners" className="text-sm">
             Xem tất cả đối tác →

@@ -137,7 +137,7 @@ export default function AdminShell({ children }) {
       </Drawer>
 
       <div className="lg:ml-64 flex-1 min-w-0">
-        <header className="flex justify-end items-center gap-4 px-8 pt-6">
+        <header className="flex justify-end items-center gap-4 px-4 pt-4 lg:px-8 lg:pt-6">
           <div className="lg:hidden mr-auto">
             <Button
               icon={<Menu size={20} />}
@@ -147,17 +147,17 @@ export default function AdminShell({ children }) {
             />
           </div>
           <NotificationBell />
-          <div className="flex items-center gap-3 bg-white p-1.5 pr-4 rounded-lg shadow-sm border border-gray-100">
+          <div className="flex items-center gap-3 bg-white p-1.5 sm:pr-4 rounded-lg shadow-sm border border-gray-100">
             <Avatar src={user.logo} className="bg-primary">
               {user.email?.[0]?.toUpperCase()}
             </Avatar>
-            <div className="text-xs">
+            <div className="hidden sm:block text-xs">
               <p className="font-bold m-0">{user.email}</p>
               <p className="text-gray-400 m-0">Quản trị viên</p>
             </div>
           </div>
         </header>
-        <main className="p-8 pt-6">{children}</main>
+        <main className="p-4 lg:p-8 lg:pt-6">{children}</main>
       </div>
     </div>
   );
