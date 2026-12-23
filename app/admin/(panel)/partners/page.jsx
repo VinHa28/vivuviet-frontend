@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { App, Avatar, Input, Segmented, Table } from "antd";
 import { Search } from "lucide-react";
 import { getAllPartners } from "@/services/adminService";
+import { useActionColumnFixed } from "@/hooks/useActionColumnFixed";
 import PageHeader from "@/components/admin/PageHeader";
 import PartnerActions from "@/components/admin/PartnerActions";
 import { StatusTag, TierTag } from "@/components/admin/StatusTag";
@@ -20,6 +21,7 @@ const STATUS_TABS = [
 
 export default function PartnersPage() {
   const { message } = App.useApp();
+  const actionFixed = useActionColumnFixed();
   const [partners, setPartners] = useState([]);
   const [loading, setLoading] = useState(true);
   const [status, setStatus] = useState("all");
@@ -100,7 +102,7 @@ export default function PartnersPage() {
     {
       title: "Thao tác",
       key: "action",
-      fixed: "right",
+      fixed: actionFixed,
       render: (_, record) => (
         <PartnerActions partner={record} onChanged={fetchPartners} />
       ),
@@ -115,12 +117,12 @@ export default function PartnersPage() {
       />
 
       <div className="flex flex-wrap justify-between gap-4 mb-4">
-        <Segmented options={STATUS_TABS} value={status} onChange={setStatus} />
+        <Segmented className="max-w-full overflow-x-auto" options={STATUS_TABS} value={status} onChange={setStatus} />
         <Input
           allowClear
           prefix={<Search size={16} className="text-gray-400" />}
           placeholder="Tìm tên, email hoặc SĐT..."
-          style={{ width: 300 }}
+          style={{ width: 300, maxWidth: "100%" }}
           onChange={(e) => setSearch(e.target.value)}
         />
       </div>

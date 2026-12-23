@@ -169,6 +169,7 @@ export default function PartnerDetailsPage() {
                 <Table
                   dataSource={services}
                   columns={serviceColumns}
+                  scroll={{ x: 800 }}
                   rowKey="_id"
                   pagination={{ pageSize: 5, hideOnSinglePage: true }}
                 />
@@ -181,6 +182,7 @@ export default function PartnerDetailsPage() {
                 <Table
                   dataSource={posts}
                   columns={postColumns}
+                  scroll={{ x: 640 }}
                   rowKey="_id"
                   pagination={{ pageSize: 5, hideOnSinglePage: true }}
                 />

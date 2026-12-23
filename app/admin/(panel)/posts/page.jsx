@@ -12,6 +12,7 @@ import {
   updatePost,
   updatePostStatus,
 } from "@/services/adminService";
+import { useActionColumnFixed } from "@/hooks/useActionColumnFixed";
 import PageHeader from "@/components/admin/PageHeader";
 import ReasonModal from "@/components/admin/ReasonModal";
 import { StatusTag } from "@/components/admin/StatusTag";
@@ -29,6 +30,7 @@ const STATUS_TABS = [
 
 export default function PostsPage() {
   const { message } = App.useApp();
+  const actionFixed = useActionColumnFixed();
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState("");
@@ -145,7 +147,7 @@ export default function PostsPage() {
     {
       title: "Thao tác",
       key: "action",
-      fixed: "right",
+      fixed: actionFixed,
       render: (_, record) => (
         <Space size="small" wrap>
           <Button
@@ -216,7 +218,7 @@ export default function PostsPage() {
       />
 
       <div className="flex flex-wrap justify-between gap-4 mb-4">
-        <Segmented options={STATUS_TABS} value={status} onChange={setStatus} />
+        <Segmented className="max-w-full overflow-x-auto" options={STATUS_TABS} value={status} onChange={setStatus} />
         <Space wrap>
           <Select
             value={source}
@@ -232,7 +234,7 @@ export default function PostsPage() {
             allowClear
             prefix={<Search size={16} className="text-gray-400" />}
             placeholder="Tìm theo tiêu đề..."
-            style={{ width: 280 }}
+            style={{ width: 280, maxWidth: "100%" }}
             onChange={(e) => setSearch(e.target.value)}
           />
         </Space>

@@ -25,6 +25,7 @@ import {
   updateServiceStatus,
 } from "@/services/adminService";
 import LocationCell, { locationColumn } from "@/components/admin/LocationCell";
+import { useActionColumnFixed } from "@/hooks/useActionColumnFixed";
 import PageHeader from "@/components/admin/PageHeader";
 import ReasonModal from "@/components/admin/ReasonModal";
 import { StatusTag, TierTag } from "@/components/admin/StatusTag";
@@ -46,6 +47,7 @@ const PAGE_SIZE = 10;
 
 export default function ServicesPage() {
   const { message } = App.useApp();
+  const actionFixed = useActionColumnFixed();
   const [services, setServices] = useState([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -163,7 +165,7 @@ export default function ServicesPage() {
     {
       title: "Thao tác",
       key: "action",
-      fixed: "right",
+      fixed: actionFixed,
       render: (_, record) => (
         <ServiceActions
           record={record}
@@ -187,6 +189,7 @@ export default function ServicesPage() {
 
       <div className="flex flex-wrap justify-between gap-4 mb-4">
         <Segmented
+          className="max-w-full overflow-x-auto"
           options={STATUS_TABS}
           value={filters.status}
           onChange={(status) => updateFilters({ status })}
@@ -206,7 +209,7 @@ export default function ServicesPage() {
           <Input.Search
             allowClear
             placeholder="Tìm theo tên dịch vụ..."
-            style={{ width: 280 }}
+            style={{ width: 280, maxWidth: "100%" }}
             onSearch={(search) => updateFilters({ search: search.trim() })}
           />
         </Space>

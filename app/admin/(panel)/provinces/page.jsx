@@ -22,6 +22,7 @@ import {
   updateProvince,
   updateProvinceBanner,
 } from "@/services/adminService";
+import { useActionColumnFixed } from "@/hooks/useActionColumnFixed";
 import PageHeader from "@/components/admin/PageHeader";
 
 const MAX_IMAGE_MB = 3;
@@ -29,6 +30,7 @@ const MAX_IMAGE_MB = 3;
 // 34 tỉnh/thành: admin sửa tên, mô tả, bật/tắt và banner. Không tạo/xoá ở đây.
 export default function ProvincesPage() {
   const { message } = App.useApp();
+  const actionFixed = useActionColumnFixed();
   const [form] = Form.useForm();
   const [provinces, setProvinces] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -184,7 +186,7 @@ export default function ProvincesPage() {
       title: "Thao tác",
       key: "action",
       width: 150,
-      fixed: "right",
+      fixed: actionFixed,
       render: (_, record) => (
         <div className="flex gap-2">
           <Tooltip title="Sửa mô tả">
@@ -222,6 +224,7 @@ export default function ProvincesPage() {
 
       <div className="flex flex-wrap justify-between gap-4 mb-4">
         <Segmented
+          className="max-w-full overflow-x-auto"
           value={activeFilter}
           onChange={setActiveFilter}
           options={[
@@ -234,7 +237,7 @@ export default function ProvincesPage() {
           allowClear
           prefix={<Search size={16} className="text-gray-400" />}
           placeholder="Tìm tên tỉnh hoặc mã..."
-          style={{ width: 280 }}
+          style={{ width: 280, maxWidth: "100%" }}
           onChange={(e) => setSearch(e.target.value)}
         />
       </div>

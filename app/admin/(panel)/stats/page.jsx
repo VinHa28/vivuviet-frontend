@@ -91,6 +91,7 @@ export default function StatsPage() {
             rowKey="_id"
             size="small"
             pagination={false}
+            scroll={{ x: 600 }}
             dataSource={stats.topServices || []}
             columns={[
               { title: "#", key: "rank", width: 50, render: (_, __, i) => i + 1 },

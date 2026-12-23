@@ -26,6 +26,7 @@ import {
   getProvinces,
   updateDestination,
 } from "@/services/adminService";
+import { useActionColumnFixed } from "@/hooks/useActionColumnFixed";
 import PageHeader from "@/components/admin/PageHeader";
 
 const MAX_IMAGE_MB = 3;
@@ -61,6 +62,7 @@ const toFileList = (urls = []) =>
 
 function DestinationsAdmin() {
   const { message } = App.useApp();
+  const actionFixed = useActionColumnFixed();
   const searchParams = useSearchParams();
   const [form] = Form.useForm();
   const [destinations, setDestinations] = useState([]);
@@ -267,7 +269,7 @@ function DestinationsAdmin() {
       title: "Thao tác",
       key: "action",
       width: 130,
-      fixed: "right",
+      fixed: actionFixed,
       render: (_, record) => {
         const inUse = record.postCount + record.serviceCount > 0;
         return (
@@ -319,6 +321,7 @@ function DestinationsAdmin() {
       <div className="flex flex-wrap justify-between gap-4 mb-4">
         <div className="flex flex-wrap gap-3">
           <Segmented
+            className="max-w-full overflow-x-auto"
             value={statusFilter}
             onChange={setStatusFilter}
             options={[
@@ -342,7 +345,7 @@ function DestinationsAdmin() {
           allowClear
           prefix={<Search size={16} className="text-gray-400" />}
           placeholder="Tìm tên hoặc slug..."
-          style={{ width: 260 }}
+          style={{ width: 260, maxWidth: "100%" }}
           onChange={(e) => setSearch(e.target.value)}
         />
       </div>

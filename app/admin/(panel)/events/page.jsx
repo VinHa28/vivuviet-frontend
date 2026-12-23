@@ -24,6 +24,7 @@ import {
   getEvents,
   updateEvent,
 } from "@/services/adminService";
+import { useActionColumnFixed } from "@/hooks/useActionColumnFixed";
 import PageHeader from "@/components/admin/PageHeader";
 import { StatusTag } from "@/components/admin/StatusTag";
 import { EVENT_STATUS, formatDate, getEventStatus } from "@/components/admin/constants";
@@ -34,6 +35,7 @@ const normFile = (e) => (Array.isArray(e) ? e : e?.fileList);
 
 export default function EventsPage() {
   const { message } = App.useApp();
+  const actionFixed = useActionColumnFixed();
   const [form] = Form.useForm();
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -167,7 +169,7 @@ export default function EventsPage() {
     {
       title: "Thao tác",
       key: "action",
-      fixed: "right",
+      fixed: actionFixed,
       render: (_, record) => (
         <Space size="small">
           <Button size="small" icon={<Edit size={14} />} onClick={() => openModal(record)}>
@@ -204,7 +206,7 @@ export default function EventsPage() {
       />
 
       <Segmented
-        className="mb-4"
+        className="mb-4 max-w-full overflow-x-auto"
         value={filter}
         onChange={setFilter}
         options={[
