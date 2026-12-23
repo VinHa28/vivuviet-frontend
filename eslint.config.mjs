@@ -10,6 +10,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Thư viện soạn thảo chép sẵn, không phải code của dự án:
+    "lib/text-editor/**",
   ]),
 ]);
 
