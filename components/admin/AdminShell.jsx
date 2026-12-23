@@ -146,7 +146,10 @@ export default function AdminShell({ children }) {
               onClick={() => setMenuOpen(true)}
             />
           </div>
-          <NotificationBell />
+          {/* Dưới lg chuông nằm sát mép phải để khung thông báo không tràn mép trái */}
+          <div className="order-last lg:order-none">
+            <NotificationBell />
+          </div>
           <div className="flex items-center gap-3 bg-white p-1.5 sm:pr-4 rounded-lg shadow-sm border border-gray-100">
             <Avatar src={user.logo} className="bg-primary">
               {user.email?.[0]?.toUpperCase()}

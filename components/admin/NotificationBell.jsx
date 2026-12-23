@@ -69,7 +69,7 @@ export default function NotificationBell() {
   };
 
   const content = (
-    <div className="w-[340px]">
+    <div className="w-[340px] max-w-[calc(100vw-56px)]">
       <div className="flex justify-between items-center pb-2 mb-2 border-b">
         <span className="font-bold">Thông báo</span>
         <Button type="link" size="small" onClick={handleReadAll} disabled={!unreadCount}>
