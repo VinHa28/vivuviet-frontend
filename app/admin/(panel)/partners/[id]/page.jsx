@@ -93,7 +93,7 @@ export default function PartnerDetailsPage() {
           <Avatar src={partner.logo} shape="square" size={80}>
             {partner.businessName?.[0]}
           </Avatar>
-          <div className="flex-1 min-w-[260px]">
+          <div className="flex-1 min-w-[min(260px,100%)]">
             <h1 className="text-2xl font-bold flex flex-wrap items-center gap-2 m-0">
               {partner.businessName}
               <TierTag tier={partner.partnerTier} />
@@ -159,7 +159,7 @@ export default function PartnerDetailsPage() {
         </Card>
       </div>
 
-      <div className="bg-white p-6 rounded-lg shadow-sm border">
+      <div className="bg-white p-4 lg:p-6 rounded-lg shadow-sm border">
         <Tabs
           items={[
             {
@@ -169,6 +169,7 @@ export default function PartnerDetailsPage() {
                 <Table
                   dataSource={services}
                   columns={serviceColumns}
+                  scroll={{ x: 800 }}
                   rowKey="_id"
                   pagination={{ pageSize: 5, hideOnSinglePage: true }}
                 />
@@ -181,6 +182,7 @@ export default function PartnerDetailsPage() {
                 <Table
                   dataSource={posts}
                   columns={postColumns}
+                  scroll={{ x: 640 }}
                   rowKey="_id"
                   pagination={{ pageSize: 5, hideOnSinglePage: true }}
                 />

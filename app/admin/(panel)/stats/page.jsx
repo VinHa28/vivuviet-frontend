@@ -61,7 +61,7 @@ export default function StatsPage() {
     <>
       <PageHeader title="Thống kê" description="Số liệu dịch vụ, đối tác và nội dung" />
 
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 lg:gap-6">
         <Card title="Dịch vụ đã duyệt theo loại">
           <BarList
             items={stats.servicesByType}
@@ -91,6 +91,7 @@ export default function StatsPage() {
             rowKey="_id"
             size="small"
             pagination={false}
+            scroll={{ x: 600 }}
             dataSource={stats.topServices || []}
             columns={[
               { title: "#", key: "rank", width: 50, render: (_, __, i) => i + 1 },
